@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TKO Single-Site Model — SageRock Capital (Internal)</title>
+<style>
+:root{
+  --bg1:#0A1424; --bg2:#0B1A2F; --bg3:#081120;
+  --panel:linear-gradient(165deg,rgba(28,50,84,.72),rgba(12,24,42,.5));
+  --panel-solid:#0E1B30;
+  --line:rgba(124,197,255,.16); --line2:rgba(124,197,255,.42);
+  --grad:linear-gradient(135deg,#2E96FF,#46D6E6);
+  --txt:#F4F7FB; --muted:#C6D1E4; --dim:#8D9AB5;
+  --eyebrow:#5CC2FF; --cyan:#46D6E6; --blue:#2E96FF;
+  --up:#39D98A; --down:#FF6B7A;
+  --mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+  color:var(--txt); min-height:100vh; line-height:1.5;
+  background:
+    radial-gradient(1200px 600px at 80% -10%,rgba(46,150,255,.14),transparent 60%),
+    radial-gradient(900px 500px at 0% 0%,rgba(70,214,230,.10),transparent 55%),
+    linear-gradient(168deg,var(--bg1),var(--bg2) 60%,var(--bg3));
+  background-attachment:fixed;
+}
+.wrap{max-width:1320px;margin:0 auto;padding:0 22px}
+
+/* ---- top bar ---- */
+.topbar{display:flex;align-items:center;gap:14px;padding:20px 0 16px;border-bottom:1px solid var(--line)}
+.topbar img{height:34px;width:auto;display:block}
+.topbar .brandtxt{display:flex;flex-direction:column;line-height:1.15}
+.topbar .brandtxt b{font-size:14px;letter-spacing:.02em}
+.topbar .brandtxt span{font-size:11px;color:var(--dim);letter-spacing:.14em;text-transform:uppercase}
+.topnav{margin-left:auto;display:flex;gap:6px;align-items:center}
+.topnav a{font-size:12px;color:var(--muted);text-decoration:none;padding:7px 13px;border-radius:999px;border:1px solid var(--line);transition:.16s}
+.topnav a:hover{border-color:var(--line2);color:var(--txt)}
+.topnav a.on{color:#06121F;background:var(--grad);border-color:transparent;font-weight:700}
+.chip-internal{margin-left:6px;font-family:var(--mono);font-size:10px;letter-spacing:.16em;
+  text-transform:uppercase;color:#06121F;background:linear-gradient(135deg,#FFD76B,#FF9F43);
+  padding:5px 12px;border-radius:999px;font-weight:800;box-shadow:0 8px 22px -12px rgba(255,159,67,.7)}
+
+/* ---- hero ---- */
+.hero{padding:26px 0 8px}
+.hero .eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);
+  font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--eyebrow);
+  background:rgba(46,150,255,.08);border:1px solid var(--line);padding:5px 12px;border-radius:999px}
+.hero .eyebrow::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px var(--cyan)}
+.hero h1{font-size:32px;font-weight:800;letter-spacing:-.02em;margin:14px 0 8px}
+.hero h1 span{background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.hero p{color:var(--muted);font-size:14.5px;max-width:760px}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.hero .meta span{font-size:11.5px;color:var(--muted);background:rgba(255,255,255,.04);
+  border:1px solid var(--line);padding:5px 11px;border-radius:8px}
+.hero .meta span b{color:var(--txt);font-weight:700}
+
+/* ---- scenario presets ---- */
+.presets{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.preset{cursor:pointer;font-size:12px;font-weight:700;letter-spacing:.02em;color:var(--muted);
+  background:rgba(255,255,255,.035);border:1px solid var(--line);padding:8px 16px;border-radius:999px;
+  transition:.18s}
+.preset:hover{border-color:var(--line2);color:var(--txt)}
+.preset.on{color:#06121F;background:var(--grad);border-color:transparent;box-shadow:0 8px 22px -12px rgba(70,214,230,.7)}
+
+/* ---- KPI tiles ---- */
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin:22px 0 10px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 16px 14px;
+  position:relative;overflow:hidden;box-shadow:0 18px 40px -34px rgba(0,0,0,.9)}
+.kpi::after{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--grad);opacity:.85}
+.kpi .k{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-bottom:10px}
+.kpi .v{font-size:23px;font-weight:800;letter-spacing:-.02em;
+  background:linear-gradient(135deg,#EAF6FF,#7FC6FF);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.kpi.pos .v{background:linear-gradient(135deg,#E6FFF2,#39D98A);-webkit-background-clip:text;background-clip:text}
+.kpi.neg .v{background:linear-gradient(135deg,#FFECEE,#FF6B7A);-webkit-background-clip:text;background-clip:text}
+.kpi .s{font-size:10.5px;color:var(--dim);margin-top:5px;font-family:var(--mono)}
+
+/* primary KPI band: the four tracked metrics */
+.kpis.primary{grid-template-columns:repeat(4,1fr);margin-top:24px}
+.kpis.primary .kpi{padding:20px 18px 17px}
+.kpis.primary .kpi .v{font-size:30px}
+.kpis.primary .kpi .k{font-size:10px;color:var(--cyan)}
+.kpis.sec{grid-template-columns:repeat(6,1fr)}
+
+/* capital efficiency card */
+.effcard{margin-top:14px}
+.effcard-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}
+.effcard-head h2{margin-bottom:0}
+.effcard-badge{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;
+  color:#06121F;background:linear-gradient(135deg,#46D6E6,#2E96FF);padding:4px 10px;border-radius:999px;font-weight:800;white-space:nowrap}
+.eff-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.eff-cell{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:12px;padding:14px 15px;display:flex;flex-direction:column;gap:5px}
+.eff-cell .ek{font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+.eff-cell .ev{font-size:24px;font-weight:800;letter-spacing:-.02em;
+  background:linear-gradient(135deg,#EAF6FF,#7FC6FF);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.eff-cell .es{font-size:10.5px;color:var(--muted);font-family:var(--mono)}
+
+/* ---- operations view ---- */
+.opscard{margin-top:14px}
+.ops-bridge{display:flex;align-items:stretch;gap:10px;flex-wrap:wrap;margin:16px 0 2px}
+.ob-cell{flex:1;min-width:132px;background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:12px;padding:13px 15px}
+.ob-cell .obk{font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+.ob-cell .obv{font-size:21px;font-weight:800;margin-top:5px;letter-spacing:-.01em;
+  background:linear-gradient(135deg,#EAF6FF,#7FC6FF);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.ob-cell .obs{font-size:10.5px;color:var(--muted);font-family:var(--mono);margin-top:3px}
+.ob-op{display:flex;align-items:center;justify-content:center;font-size:19px;color:var(--dim);font-weight:300;padding:0 2px}
+.ob-cell.res{border-color:var(--line2);background:linear-gradient(165deg,rgba(70,214,230,.13),rgba(12,24,42,.4))}
+.ob-cell.res .obv{background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.ops-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-top:14px}
+.ops-cost{margin-top:20px}
+.ops-cost-head{font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin-bottom:9px}
+.ops-bar{display:flex;height:36px;border-radius:9px;overflow:hidden;border:1px solid var(--line)}
+.ops-seg{display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:11px;font-weight:800;color:#06121F;white-space:nowrap;overflow:hidden}
+.ops-legend{display:flex;gap:18px;flex-wrap:wrap;margin-top:10px;font-size:11px;color:var(--muted)}
+.ops-legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.ops-avail{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:10px;letter-spacing:.05em;
+  color:var(--cyan);border:1px solid var(--line);border-radius:999px;padding:4px 11px;margin-left:auto}
+.ops-target{margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+.ot-head{font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--cyan);margin-bottom:11px}
+.ot-row{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end}
+.ot-row label{display:flex;flex-direction:column;gap:5px;font-size:11px;color:var(--muted)}
+.ot-row label span{font-family:var(--mono);font-size:9.5px;color:var(--dim)}
+.ot-row input{width:140px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:8px;
+  color:var(--txt);font-family:var(--mono);font-size:13px;padding:8px 10px}
+.ot-row input:focus{outline:none;border-color:var(--line2)}
+.ot-result{margin-left:auto;text-align:right;font-family:var(--mono)}
+.ot-result .otv{font-size:20px;font-weight:800;
+  background:linear-gradient(135deg,#EAF6FF,#7FC6FF);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.ot-result .ots{font-size:10.5px;color:var(--muted);margin-top:2px}
+.ot-result .ots.up{color:var(--up)} .ot-result .ots.down{color:var(--down)}
+@media(max-width:900px){.ops-grid{grid-template-columns:repeat(3,1fr)}}
+.eff-note{margin-top:14px;font-size:11.5px;line-height:1.65;color:var(--dim)}
+.eff-note b{color:var(--muted)}
+
+/* ---- definitions ---- */
+.defnote{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;
+  font-size:11px;line-height:1.55;color:var(--dim);background:rgba(255,255,255,.025);
+  border:1px solid var(--line);border-radius:10px;padding:11px 14px}
+.defnote b{color:var(--cyan);font-weight:700}
+.defnote span{white-space:normal}
+
+/* ---- main grid ---- */
+.main{display:grid;grid-template-columns:340px 1fr;gap:16px;margin-top:14px;align-items:start}
+@media(max-width:1020px){.kpis,.kpis.primary,.kpis.sec{grid-template-columns:repeat(2,1fr)}.eff-grid{grid-template-columns:repeat(2,1fr)}.main{grid-template-columns:1fr}}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+.card h2{font-size:12px;font-family:var(--mono);letter-spacing:.12em;text-transform:uppercase;
+  color:var(--eyebrow);font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:9px}
+.card h2::before{content:"";width:9px;height:9px;border-radius:2px;background:var(--grad)}
+
+/* ---- sliders ---- */
+.drv{margin-bottom:17px}
+.drv:last-child{margin-bottom:4px}
+.drv .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:7px}
+.drv label{font-size:12.5px;color:var(--muted);font-weight:600}
+.drv .val{font-family:var(--mono);font-size:12.5px;font-weight:700;color:var(--cyan)}
+.drv input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:5px;border-radius:5px;outline:none;
+  background:linear-gradient(90deg,var(--blue),var(--cyan));cursor:pointer;opacity:.92}
+.drv input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:17px;height:17px;border-radius:50%;
+  background:#EAF6FF;border:3px solid var(--blue);box-shadow:0 0 0 3px rgba(46,150,255,.2),0 4px 10px rgba(0,0,0,.5)}
+.drv input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#EAF6FF;border:3px solid var(--blue)}
+.drv .hint{font-size:10px;color:var(--dim);margin-top:5px}
+
+/* ---- charts ---- */
+.charts{display:flex;flex-direction:column;gap:16px}
+.chartbox{padding:6px 4px 0}
+.chartbox .ttl{display:flex;justify-content:space-between;align-items:baseline;margin:2px 4px 8px}
+.chartbox .ttl b{font-size:13px;color:var(--txt);font-weight:700}
+.chartbox .ttl small{font-family:var(--mono);font-size:10px;color:var(--dim)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin:6px 4px 0;font-size:11px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:middle}
+svg{display:block;width:100%;height:auto}
+
+/* ---- sensitivity ---- */
+.sens{margin-top:16px}
+.tornado .row{display:grid;grid-template-columns:150px 1fr 64px;align-items:center;gap:10px;margin-bottom:9px}
+.tornado .rl{font-size:12px;color:var(--muted);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tornado .track{position:relative;height:20px;background:rgba(255,255,255,.03);border-radius:6px;border:1px solid var(--line)}
+.tornado .base{position:absolute;top:-4px;bottom:-4px;width:2px;background:rgba(244,247,251,.55);z-index:3}
+.tornado .bar{position:absolute;top:3px;bottom:3px;border-radius:4px}
+.tornado .rv{font-family:var(--mono);font-size:11px;color:var(--txt);text-align:right}
+.sens-note{font-size:11px;color:var(--dim);margin-top:10px;line-height:1.6}
+
+/* ---- table ---- */
+.tbl-wrap{margin-top:16px;overflow-x:auto;border-radius:12px;border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:12px;min-width:720px}
+th,td{padding:9px 12px;text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+thead th{font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);
+  background:rgba(255,255,255,.03);border-bottom:1px solid var(--line)}
+tbody tr{border-bottom:1px solid rgba(124,197,255,.06)}
+tbody tr:hover{background:rgba(46,150,255,.05)}
+td{color:var(--muted);font-family:var(--mono)}
+td.pos{color:var(--up)} td.neg{color:var(--down)}
+tbody tr.tot td{color:var(--txt);font-weight:700;border-top:1px solid var(--line2)}
+
+/* ---- footer ---- */
+footer{margin:30px 0 40px;padding-top:20px;border-top:1px solid var(--line);color:var(--dim);font-size:11px;line-height:1.7}
+footer b{color:var(--muted)}
+.foot-logo{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.foot-logo img{height:22px;opacity:.9}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <img src="assets/logo.png" alt="SageRock Capital" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+    <div class="brandtxt" style="display:none"><b>SageRock Capital</b><span>Internal Model</span></div>
+    <div class="brandtxt"><b>TKO · Single-Site Model</b><span>New Energy · EV Charging</span></div>
+    <div class="topnav">
+      <a href="xeco-portfolio.html">← Master Portfolio</a>
+      <a class="on" href="tko-model.html">TKO single-site</a>
+    </div>
+    <span class="chip-internal">Internal Use</span>
+  </div>
+
+  <div class="hero">
+    <span class="eyebrow">Financial Modelling Cockpit · HKD</span>
+    <h1>TKO <span>Unit-Economics Cockpit</span></h1>
+    <p>An interactive re-implementation of the TKO sheet in the XECO Master Portfolio v2 workbook. Adjust the operating and cost drivers to see Project IRR, GP-PV, payback and lifetime cash flow update live — reconciled to the Excel engine to the digit.</p>
+    <div class="meta">
+      <span>Chargers <b><span id="mQty">31</span> × 100 kW</b></span>
+      <span>Installed <b>3,100 kW</b></span>
+      <span>Horizon <b>10 years · 2027–2036</b></span>
+      <span>Convention <b>Pay Rental · per-station</b></span>
+      <span>Data as of <b>11 Dec 2026 · Master Portfolio v2</b></span>
+    </div>
+    <div class="presets">
+      <button class="preset on" data-scn="base">Base case</button>
+      <button class="preset" data-scn="down">Downside</button>
+      <button class="preset" data-scn="up">Upside</button>
+      <button class="preset" data-scn="reset">Reset to Excel</button>
+    </div>
+  </div>
+
+  <!-- Primary drivers: the four metrics you track -->
+  <div class="kpis primary" id="kpisPrimary"></div>
+  <!-- Investment outputs -->
+  <div class="kpis sec" id="kpisSecondary"></div>
+
+  <!-- Definitions -->
+  <div class="defnote">
+    <b>Definitions</b>
+    <span><b>Ladder</b> — Revenue → Gross profit → project cash flow → NPV → IRR.</span>
+    <span><b>Gross profit (marginal)</b> = revenue − electricity cost (contribution margin).</span>
+    <span><b>GP-PV</b> = PV of gross profit @ discount — a gross-margin PV, <i>not</i> net of capex and <i>not</i> enterprise value. Headline uses the 8-year window (8Y @ 8%) for cross-portfolio comparability; the full 10-year PV is shown alongside.</span>
+    <span><b>NPV @ hurdle (unlevered)</b> = PV of net project CF after power, O&amp;M, rent, deposit &amp; capex — the project value; negative when IRR &lt; hurdle.</span>
+    <span><b>IRR</b> = XIRR of actual-dated unlevered CF.</span>
+    <span><b>Payback</b> = undiscounted years to recover capex.</span>
+    <span><b>Turnover &amp; efficiency</b> denominator = total capex.</span>
+    <span><b>Data as of</b> 11 Dec 2026 · XECO Master Portfolio v2 (TKO sheet).</span>
+  </div>
+
+  <!-- Capital efficiency (new concept) -->
+  <div class="card effcard">
+    <div class="effcard-head">
+      <h2>Capital Efficiency — new metrics</h2>
+      <span class="effcard-badge">Not in Excel · derived live</span>
+    </div>
+    <div class="eff-grid" id="effGrid"></div>
+    <p class="eff-note">
+      <b>Feasible because every driver already flows through the same cash-flow engine.</b>
+      Capital turnover = 10-year revenue ÷ total capex (how many HKD of revenue each HKD of capital generates).
+      Investment-return efficiency = discounted gross profit (10Y GP-PV) ÷ capex (return per unit of capital).
+      Net return on capital = lifetime net cash flow ÷ capex. Turnover rate per year = turnover ÷ 10.
+    </p>
+  </div>
+
+  <!-- Operations view — the same engine, re-expressed per unit asset per period -->
+  <div class="card opscard">
+    <div class="effcard-head">
+      <h2>Operations view — per-asset unit economics</h2>
+      <span class="effcard-badge">Operational KPI · mature year</span>
+    </div>
+    <div class="ops-bridge" id="opsBridge"></div>
+    <div class="eff-note" style="margin-top:8px">
+      <b>The bridge.</b> The capital-efficiency ratio above is this same monthly figure × installed kW × 12 ÷ capex.
+      Re-expressed per kW per month, both factors become things an operator actually controls — run more sessions (utilisation) and hold pricing vs power cost (unit margin).
+    </div>
+    <div class="ops-grid" id="opsGrid"></div>
+    <div class="ops-cost">
+      <div class="ops-cost-head">Where every HKD of revenue goes — mature year</div>
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:9px">
+        <span style="font-size:11px;color:var(--muted)">Revenue side of the cost structure</span>
+        <span class="ops-avail" id="opsAvail"></span>
+      </div>
+      <div class="ops-bar" id="opsBar"></div>
+      <div class="ops-legend" id="opsLegend"></div>
+    </div>
+    <div class="ops-target">
+      <div class="ot-head">Target vs actual — plug in real site data</div>
+      <div class="ot-row">
+        <label>Actual utilisation<span>kWh / kW / day</span><input id="otUtil" type="number" step="0.1"></label>
+        <label>Actual unit margin<span>HKD / kWh (before line loss)</span><input id="otMargin" type="number" step="0.01"></label>
+        <div class="ot-result" id="otResult"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="main">
+    <!-- Assumptions / controls -->
+    <div class="card">
+      <h2>Drivers</h2>
+      <div id="controls"></div>
+    </div>
+
+    <!-- Charts -->
+    <div class="charts">
+      <div class="card">
+        <div class="chartbox">
+          <div class="ttl"><b>Project cash flow &amp; cumulative</b><small id="cfSub">10-year, HKD</small></div>
+          <div id="cfChart"></div>
+          <div class="legend">
+            <span><i style="background:var(--up)"></i>Positive CF</span>
+            <span><i style="background:var(--down)"></i>Negative CF</span>
+            <span><i style="background:var(--cyan)"></i>Cumulative</span>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="chartbox">
+          <div class="ttl"><b>Revenue vs gross profit</b><small>HKD / year</small></div>
+          <div id="rgChart"></div>
+          <div class="legend">
+            <span><i style="background:var(--blue)"></i>Total revenue</span>
+            <span><i style="background:var(--cyan)"></i>Gross profit (rev − power)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sensitivity -->
+  <div class="card sens">
+    <h2>Sensitivity — Project IRR impact</h2>
+    <div class="tornado" id="tornado"></div>
+    <div class="sens-note">Each bar re-runs the full model with one driver moved to a low / high value (±15%, fee ±10%), holding all others at the current settings. Wider bar = stronger influence on Project IRR. The white line marks the current base IRR.</div>
+  </div>
+
+  <!-- Model table -->
+  <div class="card" style="margin-top:16px">
+    <div class="effcard-head">
+      <h2>10-Year Model Detail</h2>
+      <span class="effcard-badge" style="background:rgba(70,214,230,.14);color:var(--cyan)">live · updates with drivers</span>
+    </div>
+    <div class="tbl-wrap">
+      <table id="modelTbl">
+        <thead><tr>
+          <th>Year</th><th>Energy (MWh)</th><th>Revenue</th><th>Gross Profit</th><th>Project CF</th><th>Cumulative</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="sens-note">Undiscounted HKD, in millions. Every row recalculates when you move a driver. All portfolios are aligned to a common 2027 start: Y1 (2027) carries 4 h/day utilisation, the first capex tranche and the deposit; utilisation ramps to 6 h/day by Y5 (2031). The discount-rate slider changes NPV / GP-PV (above) but intentionally not this undiscounted table.</p>
+  </div>
+
+  <footer>
+    <div class="foot-logo"><img src="assets/logo.png" alt="SageRock Capital" onerror="this.style.display='none'"><b>SageRock Capital — internal decision-support tool</b></div>
+    <b>Data as of 11 Dec 2026 (XECO Master Portfolio v2 · TKO sheet). Engine parity:</b> at default inputs this cockpit reproduces the TKO sheet of the v2 workbook exactly — Project IRR 8.50%, GP-PV (8Y @ 8%) HKD 35,046,960, GP-PV (10Y @ 8%) HKD 42,451,315, Net profit PV (10Y @ 8%) HKD 26,064,145, Project net cash flow HKD 12,607,185, Total revenue HKD 159,297,699. Basis: 2027 start · 10 years · 8% discount · 365 days · 93% efficiency · 2% idle · tariff +2%/yr · O&amp;M +3%/yr. Model logic: energy = qty × kW × efficiency × 365 × (1 − idle) × utilisation ramp; fee multiple = 1 ÷ (1 − gross margin); revenue = energy × electricity price × fee; cash flow = revenue − power − power-loss − O&amp;M − rent ± deposit − capex (two tranches, 2027 / 2028). NPV @ hurdle = NPV of project cash flow at the discount rate. The Excel remains the source of truth; this view is a navigation and scenario layer. Not investment advice.
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ============ MODEL CONSTANTS (mirror XECO Master Portfolio v2 · TKO sheet) ============ */
+  var M = {
+    start:2027, N:10, days:365, idle:0.02, eff:0.93,
+    kW:100,
+    utilShape:[4,5,5,5,6,6,6,6,6,6],       // utilisation hours/day per year (2027–2036)
+    opStart:2027, omStart:2027,            // all portfolios aligned to common 2027 start
+    einf:0.02, ploss:0.03,
+    om0:807050, ominf:0.03,
+    dep:600000
+  };
+
+  /* ============ DRIVERS ============ */
+  var DRIVERS = [
+    {id:"qty",        label:"Chargers (100 kW units)", min:10, max:60, step:1,      val:31,
+       fmt:function(v){return v+" units";}, hint:"Drives annual energy sold"},
+    {id:"utilFactor", label:"Utilisation (vintage hrs)", min:0.6, max:1.3, step:0.01, val:1,
+       fmt:function(v){return (6*v).toFixed(1)+" h/day";}, hint:"Scales the utilisation ramp (mature = 6 h/day)"},
+    {id:"margin",     label:"Gross margin rate",       min:0.20, max:0.70, step:0.005, val:1-1/1.7,
+       fmt:function(v){return (v*100).toFixed(1)+"% (fee "+(1/(1-v)).toFixed(2)+"×)";},
+       hint:"GP ÷ revenue — sets selling price: fee = 1 / (1 − margin). Excel multiple 1.70× ⇒ 41.18%"},
+    {id:"elec0",      label:"Electricity cost (base)", min:0.8, max:2.5, step:0.05, val:1.5,
+       fmt:function(v){return v.toFixed(2)+" /kWh";}, hint:"HKD/kWh, +2%/yr inflation"},
+    {id:"capexTotal", label:"Total capex",             min:15e6,max:45e6,step:0.25e6,val:28352500,
+       fmt:function(v){return (v/1e6).toFixed(2)+"M";}, hint:"Split evenly across 2027 / 2028 tranches"},
+    {id:"rentMth",    label:"Land rent",               min:60e3,max:180e3,step:2e3, val:114000,
+       fmt:function(v){return (v/1000).toFixed(0)+"k/mth";}, hint:"HKD per month, paid every year"},
+    {id:"disc",       label:"Discount rate",           min:0.06,max:0.15,step:0.005,val:0.08,
+       fmt:function(v){return (v*100).toFixed(1)+"%";}, hint:"Used for GP-PV / NPV, not IRR"}
+  ];
+  var state = {};
+  DRIVERS.forEach(function(d){ state[d.id]=d.val; });
+
+  /* ============ MATH HELPERS ============ */
+  function xirr(cf){
+    // actual-day fractions from Jan 1 of start year (matches Excel XIRR)
+    var d0 = Date.UTC(M.start,0,1);
+    var days = cf.map(function(_,i){ return (Date.UTC(M.start+i,0,1)-d0)/86400000; });
+    function f(r){ var s=0; for(var i=0;i<cf.length;i++) s += cf[i]/Math.pow(1+r, days[i]/365); return s; }
+    var lo=-0.95, hi=1.0;
+    for(var k=0;k<220;k++){ var mid=(lo+hi)/2; if(f(mid)>0) lo=mid; else hi=mid; }
+    return (lo+hi)/2;
+  }
+  function npv(rate, arr){
+    var s=0; for(var i=0;i<arr.length;i++) s += arr[i]/Math.pow(1+rate,i+1); return s;
+  }
+  function payback(cum, cf){
+    if(cum[cum.length-1] < 0) return null;
+    for(var i=0;i<cum.length;i++){
+      if(cum[i]>=0){ if(i===0) return 0; return i + (-cum[i-1])/cf[i]; }
+    }
+    return null;
+  }
+
+  /* ============ RUN MODEL ============ */
+  function run(s){
+    var N=M.N, cf=[], gp=[], rev=[], energy=[], cum=[], net=[], c=0;
+    var cap1=s.capexTotal/2, cap2=s.capexTotal/2;
+    var fee=1/(1-s.margin);                 // fee multiple derived from gross margin
+    for(var i=0;i<N;i++){
+      var year=M.start+i;
+      var util=M.utilShape[i]*s.utilFactor;
+      var e = (year < M.opStart) ? 0
+            : s.qty*(M.kW*M.eff)*M.days*(1-M.idle)*util;
+      var price=s.elec0*Math.pow(1+M.einf,i);
+      var revenue=e*price*fee;
+      var ecost=-e*price;
+      var ploss=-e*M.ploss;
+      var om = (year < M.omStart) ? 0 : -M.om0*Math.pow(1+M.ominf,i);
+      var rent=-s.rentMth*12;
+      var dep = i===0 ? -M.dep : (i===N-1 ? M.dep : 0);
+      var cap = i===0 ? -cap1 : (i===1 ? -cap2 : 0);
+      var total=ecost+ploss+om+rent+dep+cap;
+      var flow=revenue+total;
+      c+=flow;
+      cf.push(flow); gp.push(revenue+ecost); rev.push(revenue); energy.push(e); cum.push(c);
+      net.push(revenue+ecost+ploss+om+rent);       // Net Profit = GP − line loss − O&M − rent
+    }
+    var irr=xirr(cf);
+    var gpPv=npv(s.disc, gp);                     // GP-PV (10Y @ discount)
+    var gpPv8=0;                                  // GP-PV (8Y @ discount) — Excel headline
+    for(var k=0;k<Math.min(8,N);k++) gpPv8+=gp[k]/Math.pow(1+s.disc,k+1);
+    var netPv=npv(s.disc, net);                   // Net Profit PV (10Y @ discount)
+    var ev=npv(s.disc, cf);                       // NPV @ hurdle = NPV of project cash flow
+    var pb=payback(cum, cf);
+    var totalRev=rev.reduce(function(a,b){return a+b;},0);
+    var gpTotal=gp.reduce(function(a,b){return a+b;},0);
+    var capex=s.capexTotal;
+    var installedKw=s.qty*M.kW;
+    var lastPrice=s.elec0*Math.pow(1+M.einf, N-1);
+    return {
+      cf:cf,gp:gp,rev:rev,energy:energy,cum:cum,irr:irr,gpPv:gpPv,gpPv8:gpPv8,netPv:netPv,ev:ev,
+      netCf:c, payback:pb, totalRev:totalRev,
+      gpTotal:gpTotal,
+      installedKw:installedKw,
+      matureEnergy:energy[N-1],
+      matureRev:rev[N-1],
+      energyPerKw:energy[N-1]/installedKw,          // kWh per kW-year at maturity
+      gpMargin:gpTotal/totalRev,
+      marginalPerKwh:lastPrice*(fee-1)-M.ploss,     // HKD margin per kWh at maturity
+      turnover:totalRev/capex,                      // 10Y revenue ÷ capex
+      turnoverAnnual:totalRev/capex/N,              // per-year capital turnover
+      investEff:gpPv/capex,                         // GP-PV (10Y) per unit capex
+      netOnCapex:c/capex                            // net return on capex
+    };
+  }
+
+  /* ============ FORMAT ============ */
+  function m1(v){ // HKD with 1 decimal million
+    return (v/1e6).toFixed(2)+"M";
+  }
+  function money(v){ return (v<0?"-":"")+(Math.abs(v)/1e6).toFixed(2); }
+  function pct(v,d){ return (v*100).toFixed(d==null?2:d)+"%"; }
+
+  /* ============ RENDER CONTROL PANEL ============ */
+  var controlsEl=document.getElementById("controls");
+  DRIVERS.forEach(function(d){
+    var row=document.createElement("div"); row.className="drv";
+    row.innerHTML =
+      '<div class="top"><label>'+d.label+'</label><span class="val" data-v="'+d.id+'">'+d.fmt(state[d.id])+'</span></div>'+
+      '<input type="range" id="in_'+d.id+'" min="'+d.min+'" max="'+d.max+'" step="'+d.step+'" value="'+state[d.id]+'">'+
+      '<div class="hint">'+d.hint+'</div>';
+    controlsEl.appendChild(row);
+    var inp=row.querySelector("input");
+    inp.addEventListener("input", function(){
+      state[d.id]=parseFloat(inp.value);
+      document.querySelector('[data-v="'+d.id+'"]').textContent=d.fmt(state[d.id]);
+      setPreset(null);
+      refresh();
+    });
+  });
+  function setControl(id,val){
+    state[id]=val;
+    var inp=document.getElementById("in_"+id);
+    if(inp) inp.value=val;
+    var lbl=document.querySelector('[data-v="'+id+'"]');
+    var d=DRIVERS.filter(function(x){return x.id===id;})[0];
+    if(lbl&&d) lbl.textContent=d.fmt(val);
+  }
+
+  /* ============ PRESETS ============ */
+  var PRESETS={
+    base:  {qty:31, utilFactor:1,    margin:1-1/1.7, elec0:1.5, capexTotal:28352500, rentMth:114000, disc:0.08},
+    down:  {qty:31, utilFactor:0.80, margin:0.33333, elec0:1.8, capexTotal:30000000, rentMth:120000, disc:0.09},
+    up:    {qty:31, utilFactor:1.15, margin:0.47368, elec0:1.3, capexTotal:27000000, rentMth:108000, disc:0.07}
+  };
+  var presetBtns=document.querySelectorAll(".preset");
+  function setPreset(name){
+    presetBtns.forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-scn")===name); });
+  }
+  presetBtns.forEach(function(b){
+    b.addEventListener("click", function(){
+      var scn=b.getAttribute("data-scn");
+      if(scn==="reset"){ apply(P.Excel); setPreset(null); }
+      else if(PRESETS[scn]){ apply(PRESETS[scn]); setPreset(scn); }
+      refresh();
+    });
+  });
+  var P={Excel:{qty:31, utilFactor:1, margin:1-1/1.7, elec0:1.5, capexTotal:28352500, rentMth:114000, disc:0.08}};
+  function apply(obj){ Object.keys(obj).forEach(function(k){ setControl(k,obj[k]); }); }
+
+  /* ============ KPI ============ */
+  function tile(it){
+    return '<div class="kpi '+it.cls+'"><div class="k">'+it.k+'</div><div class="v">'+it.v+'</div><div class="s">'+it.s+'</div></div>';
+  }
+  function renderKpis(r){
+    // --- primary: what you actually track ---
+    var primary=[
+      {k:"① kW Volume", v:Math.round(r.matureEnergy/1000).toLocaleString()+" MWh",
+        s:Math.round(r.installedKw).toLocaleString()+" kW · "+Math.round(r.energyPerKw).toLocaleString()+" kWh/kW·yr", cls:"pos"},
+      {k:"② Revenue (10Y)", v:m1(r.totalRev),
+        s:"final yr "+m1(r.matureRev)+" · "+Math.round(r.matureRev/r.installedKw).toLocaleString()+" HKD/kW", cls:""},
+      {k:"③ Marginal profit", v:m1(r.gpTotal),
+        s:"GP margin "+pct(r.gpMargin,1)+" · "+r.marginalPerKwh.toFixed(2)+" HKD/kWh", cls:"pos"},
+      {k:"④ Capital turnover", v:r.turnover.toFixed(2)+"×",
+        s:"rev ÷ capex "+m1(state.capexTotal)+" · "+r.turnoverAnnual.toFixed(2)+"×/yr", cls:""}
+    ];
+    // --- investment outputs ---
+    var pbTxt = r.payback==null ? "> 10 yr" : r.payback.toFixed(1)+" yr";
+    var secondary=[
+      {k:"Project IRR", v:pct(r.irr), s:"XIRR · undiscounted CF", cls:r.irr>=state.disc?"pos":(r.irr<0.04?"neg":"")},
+      {k:"GP-PV (8Y @ disc.)", v:m1(r.gpPv8), s:"gross profit PV @ "+(state.disc*100).toFixed(1)+"% · 10Y "+m1(r.gpPv)+" · not net of capex", cls:"pos"},
+      {k:"NPV @ hurdle (unlevered)", v:m1(r.ev), s:"net project CF @ "+(state.disc*100).toFixed(1)+"% · IRR vs hurdle", cls:r.ev>=0?"pos":"neg"},
+      {k:"Net profit PV (10Y)", v:m1(r.netPv), s:"GP − line loss − O&M − rent @ "+(state.disc*100).toFixed(1)+"%", cls:r.netPv>0?"pos":"neg"},
+      {k:"Simple payback", v:pbTxt, s:"from project start", cls:(r.payback!=null&&r.payback<=8)?"pos":"neg"},
+      {k:"Net cash flow", v:m1(r.netCf), s:"net CF ÷ capex "+pct(r.netOnCapex,1), cls:r.netCf>0?"pos":"neg"}
+    ];
+    document.getElementById("kpisPrimary").innerHTML=primary.map(tile).join("");
+    document.getElementById("kpisSecondary").innerHTML=secondary.map(tile).join("");
+    document.getElementById("mQty").textContent=state.qty;
+
+    // --- capital efficiency card (denominator = total capex) ---
+    var cx=m1(state.capexTotal);
+    var eff=[
+      {k:"Capital turnover", v:r.turnover.toFixed(2)+"×", s:"10Y revenue ÷ capex "+cx},
+      {k:"Investment-return efficiency", v:r.investEff.toFixed(2)+"×", s:"GP-PV (10Y) ÷ capex "+cx},
+      {k:"Net return on capital", v:pct(r.netOnCapex,1), s:"10Y net cash flow ÷ capex "+cx},
+      {k:"Turnover / year", v:r.turnoverAnnual.toFixed(2)+"×", s:"capital turnover ÷ 10"}
+    ];
+    document.getElementById("effGrid").innerHTML=eff.map(function(it){
+      return '<div class="eff-cell"><span class="ek">'+it.k+'</span><span class="ev">'+it.v+'</span><span class="es">'+it.s+'</span></div>';
+    }).join("");
+  }
+
+  /* ============ CASH-FLOW CHART ============ */
+  function renderCf(r){
+    var W=760,H=300,padL=52,padR=14,padT=16,padB=34;
+    var iw=W-padL-padR, ih=H-padT-padB;
+    var cf=r.cf, cum=r.cum;
+    var maxAbs=Math.max.apply(null, cf.map(function(x){return Math.abs(x);}).concat([1]));
+    var zero=padT+ih*(maxAbs/(2*maxAbs)); // center
+    var bw=iw/cf.length;
+    var maxCum=Math.max.apply(null,cum.map(function(x){return Math.abs(x);}).concat([1]));
+    var svg='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet">';
+    // grid lines
+    for(var g=0;g<=4;g++){
+      var yy=padT+ih*g/4;
+      svg+='<line x1="'+padL+'" y1="'+yy+'" x2="'+(W-padR)+'" y2="'+yy+'" stroke="rgba(124,197,255,.09)"/>';
+    }
+    // zero baseline
+    svg+='<line x1="'+padL+'" y1="'+zero+'" x2="'+(W-padR)+'" y2="'+zero+'" stroke="rgba(124,197,255,.4)" stroke-width="1"/>';
+    // bars
+    for(var i=0;i<cf.length;i++){
+      var cx=padL+bw*i;
+      var x=cx+bw*0.18, w=bw*0.64;
+      var h=ih*(Math.abs(cf[i])/maxAbs)/2;
+      var y = cf[i]>=0 ? zero-h : zero;
+      var fill = cf[i]>=0 ? "url(#gpos)" : "url(#gneg)";
+      svg+='<rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+h.toFixed(1)+'" rx="2.5" fill="'+fill+'"/>';
+      // year label
+      svg+='<text x="'+(cx+bw/2).toFixed(1)+'" y="'+(H-14)+'" fill="#8D9AB5" font-size="9.5" font-family="ui-monospace,monospace" text-anchor="middle">'+(M.start+i)+'</text>';
+    }
+    // cumulative line
+    var pts=[];
+    for(var j=0;j<cum.length;j++){
+      var px=padL+bw*j+bw/2;
+      var py=padT+ih*(1-(cum[j]/maxCum+1)/2); // map [-max,max] to [padT,padT+ih]
+      pts.push(px.toFixed(1)+","+py.toFixed(1));
+    }
+    svg+='<polyline points="'+pts.join(" ")+'" fill="none" stroke="#46D6E6" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>';
+    // cumulative dots
+    for(var k2=0;k2<cum.length;k2++){
+      var parts=pts[k2].split(",");
+      svg+='<circle cx="'+parts[0]+'" cy="'+parts[1]+'" r="2.6" fill="#0A1424" stroke="#46D6E6" stroke-width="1.6"/>';
+    }
+    // defs
+    svg+='<defs>'+
+      '<linearGradient id="gpos" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#39D98A"/><stop offset="1" stop-color="#1E9E63"/></linearGradient>'+
+      '<linearGradient id="gneg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF6B7A"/><stop offset="1" stop-color="#B23A46"/></linearGradient>'+
+    '</defs>';
+    svg+='</svg>';
+    document.getElementById("cfChart").innerHTML=svg;
+    document.getElementById("cfSub").textContent="bars ±"+(maxAbs/1e6).toFixed(1)+"M · cumulative ±"+(maxCum/1e6).toFixed(1)+"M";
+  }
+
+  /* ============ REVENUE / GP CHART ============ */
+  function renderRg(r){
+    var W=760,H=240,padL=52,padR=14,padT=14,padB=30;
+    var iw=W-padL-padR, ih=H-padT-padB;
+    var rev=r.rev, gp=r.gp;
+    var maxV=Math.max.apply(null, rev.concat([1]));
+    var svg='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet">';
+    for(var g=0;g<=4;g++){
+      var yy=padT+ih*g/4;
+      svg+='<line x1="'+padL+'" y1="'+yy+'" x2="'+(W-padR)+'" y2="'+yy+'" stroke="rgba(124,197,255,.09)"/>';
+      var val=maxV*(1-g/4);
+      svg+='<text x="'+(padL-8)+'" y="'+(yy+3)+'" fill="#8D9AB5" font-size="9" font-family="ui-monospace,monospace" text-anchor="end">'+(val/1e6).toFixed(1)+'</text>';
+    }
+    function line(arr,color,wid){
+      var pts=[];
+      for(var i=0;i<arr.length;i++){
+        var px=padL+iw*(i/(arr.length-1));
+        var py=padT+ih*(1-arr[i]/maxV);
+        pts.push(px.toFixed(1)+","+py.toFixed(1));
+      }
+      return '<polyline points="'+pts.join(" ")+'" fill="none" stroke="'+color+'" stroke-width="'+wid+'" stroke-linejoin="round" stroke-linecap="round"/>';
+    }
+    function area(arr){
+      var pts=[padL.toFixed(1)+","+(padT+ih).toFixed(1)];
+      for(var i=0;i<arr.length;i++){
+        var px=padL+iw*(i/(arr.length-1));
+        var py=padT+ih*(1-arr[i]/maxV);
+        pts.push(px.toFixed(1)+","+py.toFixed(1));
+      }
+      pts.push((padL+iw).toFixed(1)+","+(padT+ih).toFixed(1));
+      return '<polygon points="'+pts.join(" ")+'" fill="url(#garea)" opacity="0.5"/>';
+    }
+    svg+='<defs><linearGradient id="garea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2E96FF" stop-opacity="0.5"/><stop offset="1" stop-color="#2E96FF" stop-opacity="0"/></linearGradient></defs>';
+    svg+=area(rev);
+    svg+=line(rev,"#2E96FF",2.4);
+    svg+=line(gp,"#46D6E6",2.0);
+    for(var k=0;k<rev.length;k++){
+      var px2=padL+iw*(k/(rev.length-1));
+      svg+='<text x="'+px2.toFixed(1)+'" y="'+(H-10)+'" fill="#8D9AB5" font-size="9" font-family="ui-monospace,monospace" text-anchor="middle">'+((M.start+k)+"").slice(2)+'</text>';
+    }
+    svg+='</svg>';
+    document.getElementById("rgChart").innerHTML=svg;
+  }
+
+  /* ============ SENSITIVITY / TORNADO ============ */
+  var TDRV=[
+    {id:"margin",     name:"Gross margin",   lo:function(s){return s.margin*0.90;}, hi:function(s){return s.margin*1.10;}},
+    {id:"utilFactor", name:"Utilisation",    lo:function(s){return s.utilFactor*0.85;}, hi:function(s){return s.utilFactor*1.15;}},
+    {id:"elec0",      name:"Electricity cost",lo:function(s){return s.elec0*0.90;}, hi:function(s){return s.elec0*1.10;}},
+    {id:"qty",        name:"Charger count",  lo:function(s){return Math.max(1,s.qty*0.85);}, hi:function(s){return s.qty*1.15;}},
+    {id:"capexTotal", name:"Capex",          lo:function(s){return s.capexTotal*0.90;}, hi:function(s){return s.capexTotal*1.10;}},
+    {id:"rentMth",    name:"Land rent",      lo:function(s){return s.rentMth*0.90;}, hi:function(s){return s.rentMth*1.10;}}
+  ];
+  function renderTornado(base){
+    var rows=[];
+    TDRV.forEach(function(d){
+      var sLo=Object.assign({},state); sLo[d.id]=d.lo(state);
+      var sHi=Object.assign({},state); sHi[d.id]=d.hi(state);
+      var lo=run(sLo).irr, hi=run(sHi).irr;
+      rows.push({name:d.name, lo:lo, hi:hi, span:Math.abs(hi-lo)});
+    });
+    rows.sort(function(a,b){return b.span-a.span;});
+    var axisMin=base, axisMax=base;
+    rows.forEach(function(rw){
+      axisMin=Math.min(axisMin,rw.lo,rw.hi);
+      axisMax=Math.max(axisMax,rw.lo,rw.hi);
+    });
+    var pad=(axisMax-axisMin)*0.12 || 0.01;
+    axisMin-=pad; axisMax+=pad;
+    function pos(v){ return ((v-axisMin)/(axisMax-axisMin))*100; }
+    var html="";
+    rows.forEach(function(rw){
+      var a=Math.min(rw.lo,rw.hi), b=Math.max(rw.lo,rw.hi);
+      var L=pos(a), R=pos(b);
+      html+='<div class="row"><div class="rl">'+rw.name+'</div>'+
+        '<div class="track">'+
+          '<div class="bar" style="left:'+L.toFixed(2)+'%;width:'+(R-L).toFixed(2)+'%;background:linear-gradient(90deg,rgba(255,107,122,.55),rgba(57,217,138,.55))"></div>'+
+          '<div class="base" style="left:'+pos(base).toFixed(2)+'%"></div>'+
+        '</div>'+
+        '<div class="rv">'+(rw.span*100).toFixed(2)+' pp</div></div>';
+    });
+    // axis labels
+    html+='<div class="row" style="margin-top:2px"><div></div>'+
+      '<div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:9px;color:var(--dim)">'+
+      '<span>'+pct(axisMin,1)+'</span><span>base '+pct(base,2)+'</span><span>'+pct(axisMax,1)+'</span></div><div></div></div>';
+    document.getElementById("tornado").innerHTML=html;
+  }
+
+  /* ============ TABLE ============ */
+  function renderTable(r){
+    var tb=document.querySelector("#modelTbl tbody");
+    var html="";
+    for(var i=0;i<M.N;i++){
+      var cf=r.cf[i], cum=r.cum[i];
+      html+='<tr>'+
+        '<td>'+(M.start+i)+' <span style="color:var(--dim)">Y'+(i+1)+'</span></td>'+
+        '<td>'+(r.energy[i]/1000).toFixed(1)+'</td>'+
+        '<td>'+money(r.rev[i])+'</td>'+
+        '<td>'+money(r.gp[i])+'</td>'+
+        '<td class="'+(cf>=0?"pos":"neg")+'">'+money(cf)+'</td>'+
+        '<td class="'+(cum>=0?"pos":"neg")+'">'+money(cum)+'</td>'+
+      '</tr>';
+    }
+    html+='<tr class="tot"><td>Total</td><td>'+(r.energy.reduce(function(a,b){return a+b;},0)/1000).toFixed(1)+'</td>'+
+      '<td>'+money(r.totalRev)+'</td><td>'+money(r.gp.reduce(function(a,b){return a+b;},0))+'</td>'+
+      '<td class="'+(r.netCf>=0?"pos":"neg")+'">'+money(r.netCf)+'</td><td>'+money(r.netCf)+'</td></tr>';
+    tb.innerHTML=html;
+  }
+
+  /* ============ OPERATIONS VIEW ============ */
+  function renderOps(r){
+    var i=M.N-1, instKw=r.installedKw, qty=state.qty, daysM=365/12;
+    var matE=r.energy[i], matRev=r.rev[i], matGp=r.gp[i];
+    var util = matE/instKw/365;                       // kWh / kW / day (mature)
+    var unitMargin = matE>0 ? matGp/matE : 0;         // HKD / kWh, before line loss
+    var revKwM = matRev/instKw/12;
+    var gpKwM  = matGp/instKw/12;
+    var gpChM  = matGp/qty/12;
+    var omYr   = M.om0*Math.pow(1+M.ominf,i);
+    var rentYr = state.rentMth*12;
+    var opexChM = (omYr/12 + state.rentMth)/qty;
+    var capexKw = state.capexTotal/instKw;
+    var price = state.elec0*Math.pow(1+M.einf,i);
+
+    function cell(k,v,s,res){
+      return '<div class="ob-cell'+(res?' res':'')+'"><div class="obk">'+k+'</div>'+
+             '<div class="obv">'+v+'</div><div class="obs">'+s+'</div></div>';
+    }
+    document.getElementById("opsBridge").innerHTML =
+      cell("Utilisation", util.toFixed(2), "kWh / kW / day")+
+      '<div class="ob-op">×</div>'+
+      cell("Unit margin", unitMargin.toFixed(2), "HKD / kWh")+
+      '<div class="ob-op">×</div>'+
+      cell("Days / month", daysM.toFixed(1), "average")+
+      '<div class="ob-op">≈</div>'+
+      cell("Contribution", gpKwM.toFixed(0), "HKD / kW / month", true);
+
+    var grid=[
+      ["Utilisation", util.toFixed(2), "kWh/kW/day"],
+      ["Revenue", revKwM.toFixed(0), "HKD/kW/mo"],
+      ["Contribution", gpKwM.toFixed(0), "HKD/kW/mo"],
+      ["GP / charger", gpChM.toFixed(0), "HKD/charger/mo"],
+      ["Opex / charger", opexChM.toFixed(0), "HKD/charger/mo"],
+      ["Capex", capexKw.toFixed(0), "HKD/kW"]
+    ];
+    document.getElementById("opsGrid").innerHTML = grid.map(function(c){
+      return '<div class="eff-cell"><span class="ek">'+c[0]+'</span><span class="ev">'+c[1]+'</span><span class="es">'+c[2]+'</span></div>';
+    }).join("");
+
+    // cost structure
+    var power=matE*price, plossE=matE*M.ploss;
+    var elecR=(power+plossE)/matRev;
+    var opexR=(omYr+rentYr)/matRev;
+    var netR=Math.max(0,1-elecR-opexR);
+    var segs=[["Electricity & line loss",elecR,"#2E96FF"],["Opex (O&M + rent)",opexR,"#FFB454"],["Net contribution",netR,"#39D98A"]];
+    document.getElementById("opsBar").innerHTML=segs.map(function(sg){
+      var w=sg[1]*100;
+      return '<div class="ops-seg" style="width:'+w+'%;background:'+sg[2]+'">'+(w>=10?(w.toFixed(0)+"%"):"")+'</div>';
+    }).join("");
+    document.getElementById("opsLegend").innerHTML=segs.map(function(sg){
+      return '<span><i style="background:'+sg[2]+'"></i>'+sg[0]+' · '+(sg[1]*100).toFixed(1)+'%</span>';
+    }).join("");
+    document.getElementById("opsAvail").textContent="Availability "+(100*(1-M.idle)).toFixed(0)+"% (modelled)";
+
+    // target vs actual (seed inputs with model values once)
+    var iu=document.getElementById("otUtil"), im=document.getElementById("otMargin");
+    if(iu.value==="") iu.value=util.toFixed(2);
+    if(im.value==="") im.value=unitMargin.toFixed(2);
+    renderActual(gpKwM, instKw);
+  }
+  function renderActual(gpKwM_model, instKw){
+    var aU=parseFloat(document.getElementById("otUtil").value)||0;
+    var aM=parseFloat(document.getElementById("otMargin").value)||0;
+    var aGpKwM=aU*(365/12)*aM;
+    var delta=gpKwM_model>0?(aGpKwM/gpKwM_model-1):0;
+    var annual=aGpKwM*instKw*12;
+    document.getElementById("otResult").innerHTML=
+      '<div class="otv">'+aGpKwM.toFixed(0)+' HKD/kW/mo</div>'+
+      '<div class="ots '+(delta>=0?'up':'down')+'">actual · '+(delta>=0?'+':'')+(delta*100).toFixed(1)+
+      '% vs model · '+m1(annual)+'/yr GP</div>';
+  }
+  ["otUtil","otMargin"].forEach(function(id){
+    var el=document.getElementById(id);
+    if(!el) return;
+    el.addEventListener("input", function(){
+      var r=run(state), i=M.N-1;
+      renderActual(r.gp[i]/r.installedKw/12, r.installedKw);
+    });
+  });
+
+  /* ============ REFRESH ============ */
+  function refresh(){
+    var r=run(state);
+    renderKpis(r);
+    renderOps(r);
+    renderCf(r);
+    renderRg(r);
+    renderTornado(r.irr);
+    renderTable(r);
+  }
+
+  refresh();
+})();
+</script>
+</body>
+</html>

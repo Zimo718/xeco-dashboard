@@ -190,6 +190,11 @@ table#modelTbl{min-width:1120px}
 table#detailTbl{min-width:1080px}
 table#fundYrTbl{min-width:1120px}
 table#keyTbl{min-width:640px}
+table#scnTbl{min-width:820px}
+table#scnTbl th,table#scnTbl td{text-align:left}
+table#scnTbl td:first-child{color:var(--txt);font-weight:600;font-family:'Segoe UI',system-ui,sans-serif}
+table#scnTbl th.on,table#scnTbl td.on{background:rgba(70,214,230,.07)}
+table#scnTbl th.on{color:var(--cyan)}
 th,td{padding:9px 12px;text-align:right;white-space:nowrap}
 th:first-child,td:first-child{text-align:left}
 thead th{font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);
@@ -239,6 +244,32 @@ footer b{color:var(--muted)}
       <button class="preset" data-scn="down">Downside</button>
       <button class="preset" data-scn="up">Upside</button>
       <button class="preset" data-scn="reset">Reset to Excel</button>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <div class="effcard-head">
+      <h2>Scenario presets — assumptions</h2>
+      <span class="effcard-badge" style="background:rgba(70,214,230,.14);color:var(--cyan)">click a preset · active column highlights</span>
+    </div>
+    <div class="tbl-wrap">
+      <table id="scnTbl">
+        <thead><tr><th>Driver</th><th data-scn="base" class="on">Base case (Excel v2)</th><th data-scn="down">Downside</th><th data-scn="up">Upside</th></tr></thead>
+        <tbody>
+          <tr><td>Utilisation factor — scales ramp 4 → 5 → 5 → 5 → 6 h/day</td><td data-scn="base" class="on">×1.00 (4 → 6 h/day)</td><td data-scn="down">×0.80 (3.2 → 4.8 h/day)</td><td data-scn="up">×1.15 (4.6 → 6.9 h/day)</td></tr>
+          <tr><td>GP margin (fee multiple = 1 / (1 − margin))</td><td data-scn="base" class="on">41.2% (1.70×)</td><td data-scn="down">33.3% (1.50×)</td><td data-scn="up">47.4% (1.90×)</td></tr>
+          <tr><td>Electricity base (HKD/kWh, +2%/yr)</td><td data-scn="base" class="on">1.50</td><td data-scn="down">1.80</td><td data-scn="up">1.30</td></tr>
+          <tr><td>Capex total (HKD; ½ charged Y1 2027, ½ Y2 2028)</td><td data-scn="base" class="on">28,352,500</td><td data-scn="down">30,000,000</td><td data-scn="up">27,000,000</td></tr>
+          <tr><td>Rent (HKD / month)</td><td data-scn="base" class="on">114,000</td><td data-scn="down">120,000</td><td data-scn="up">108,000</td></tr>
+          <tr><td>Discount rate (NPV / GP-PV / Net profit PV)</td><td data-scn="base" class="on">8.0%</td><td data-scn="down">9.0%</td><td data-scn="up">7.0%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="defnote">
+      <b>Reading the presets</b>
+      <span>A preset sets exactly the drivers above; move any slider afterwards and it becomes a custom scenario (no column highlighted).</span>
+      <span>Unchanged in every scenario: 31 × 100 kW chargers, 365 days, 93% efficiency, 2% idle, electricity inflation +2%/yr, O&amp;M 807,050 in 2027 (×1.03/yr), line loss 3%, deposit 600,000 in Y1 (refunded in Y10).</span>
+      <span><b>Reset to Excel</b> = the Base-case column (= workbook v2 engine untouched).</span>
     </div>
   </div>
 
@@ -600,11 +631,14 @@ footer b{color:var(--muted)}
   var presetBtns=document.querySelectorAll(".preset");
   function setPreset(name){
     presetBtns.forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-scn")===name); });
+    document.querySelectorAll("#scnTbl [data-scn]").forEach(function(el){
+      el.classList.toggle("on", el.getAttribute("data-scn")===name);
+    });
   }
   presetBtns.forEach(function(b){
     b.addEventListener("click", function(){
       var scn=b.getAttribute("data-scn");
-      if(scn==="reset"){ apply(P.Excel); setPreset(null); }
+      if(scn==="reset"){ apply(P.Excel); setPreset("base"); }
       else if(PRESETS[scn]){ apply(PRESETS[scn]); setPreset(scn); }
       refresh();
     });

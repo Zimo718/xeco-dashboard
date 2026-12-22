@@ -41,6 +41,30 @@
     </div>
   </div>
 
+  <div class="card" style="margin-top:16px">
+    <div class="effcard-head">
+      <h2>Scenario presets — assumptions</h2>
+      <span class="effcard-badge" style="background:rgba(70,214,230,.14);color:var(--cyan)">click a preset · active column highlights</span>
+    </div>
+    <div class="tbl-wrap">
+      <table id="scnTbl">
+        <thead><tr><th>Driver</th><th data-scn="base" class="on">Base case (Excel v2)</th><th data-scn="down">Downside</th><th data-scn="up">Upside</th></tr></thead>
+        <tbody>
+          <tr><td>Utilisation factor — scales ramp 6 → 7 → 7.5 → 8 h/day</td><td data-scn="base" class="on">×1.00 (6 → 8 h/day)</td><td data-scn="down">×0.80 (4.8 → 6.4 h/day)</td><td data-scn="up">×1.15 (6.9 → 9.2 h/day)</td></tr>
+          <tr><td>Electricity base (HKD/kWh, +2%/yr)</td><td data-scn="base" class="on">1.30</td><td data-scn="down">1.55</td><td data-scn="up">1.15</td></tr>
+          <tr><td>Fee multiple — all M classes (960 kW class scales from its 2.00× base)</td><td data-scn="base" class="on">1.92×</td><td data-scn="down">1.60×</td><td data-scn="up">2.10×</td></tr>
+          <tr><td>Discount rate (GP-PV only)</td><td data-scn="base" class="on">8.0%</td><td data-scn="down">9.0%</td><td data-scn="up">7.0%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="defnote">
+      <b>Reading the presets</b>
+      <span>A preset sets exactly the drivers above; move any slider afterwards and it becomes a custom scenario (no column highlighted).</span>
+      <span>Unchanged in every scenario: 365 days, 93% efficiency, 2% idle, electricity inflation +2%/yr.</span>
+      <span><b>Reset to Excel</b> = the Base-case column (= workbook v2 engine untouched).</span>
+    </div>
+  </div>
+
   <div class="kpis primary" id="kpisPrimary"></div>
   <div class="kpis sec" id="kpisSecondary"></div>
 

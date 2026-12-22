@@ -70,11 +70,14 @@
   var presetBtns = document.querySelectorAll(".preset");
   function setPreset(name){
     presetBtns.forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-scn") === name); });
+    document.querySelectorAll("#scnTbl [data-scn]").forEach(function(el){
+      el.classList.toggle("on", el.getAttribute("data-scn") === name);
+    });
   }
   presetBtns.forEach(function(b){
     b.addEventListener("click", function(){
       var scn = b.getAttribute("data-scn");
-      if(scn === "reset"){ apply(X.scenarios.base[ID]); setPreset(null); }
+      if(scn === "reset"){ apply(X.scenarios.base[ID]); setPreset("base"); }
       else if(X.scenarios[scn]){ apply(X.scenarios[scn][ID]); setPreset(scn); }
       refresh();
     });

@@ -207,3 +207,11 @@ table#keyTbl td:nth-child(2){color:var(--txt);font-weight:700}
 table#fundYrTbl{min-width:1120px}
 table#detailTbl{min-width:1180px}
 .tornado .rv{min-width:64px}
+/* ---- scenario presets: assumptions table ---- */
+table#scnTbl{min-width:820px}
+table#scnTbl th,table#scnTbl td{text-align:left}
+table#scnTbl td:first-child{color:var(--txt);font-weight:600;font-family:'Segoe UI',system-ui,sans-serif}
+table#scnTbl th.on,table#scnTbl td.on{background:rgba(70,214,230,.07)}
+table#scnTbl th.on{color:var(--cyan)}
+table#scnTbl tbody tr.grp td{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);padding-top:12px;background:none}
+table#scnTbl tbody tr.grp:hover{background:none}

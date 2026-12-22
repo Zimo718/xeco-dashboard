@@ -82,7 +82,12 @@
       units += c.units;
       rows.push({
         kw:c.kw, label:c.label, units:c.units, installed:c.units*c.kw, kweff:kwEff,
-        mode:c.mode, basePrice:c.price, price:price, revCoef:kwEff*price
+        kwhPerHour:c.kw*G.eff, status:1,
+        mode:c.mode, basePrice:c.price, price:price, revCoef:kwEff*price,
+        revCoefM: c.mode==="M" ? kwEff*price : 0,
+        gpCoefM:  c.mode==="M" ? kwEff*(price-1) : 0,
+        revCoefF: c.mode==="F" ? kwEff*price : 0,
+        elecCoefF: c.mode==="F" ? kwEff : 0
       });
     });
 
@@ -107,6 +112,18 @@
     });
     var shareSum = shares.reduce(function(a,b){return a+b;}, 0) || 1;
 
+    /* Fund Return per Term Sheet (workbook rows 52–62): Fixed 6.6% of capex (blank → 0),
+       Revenue Return = 3% of EV Project Revenue (2.5 × energy sold), GP fee = −20% of it,
+       principal at Y10 (blank → 0). IRR / ROI = TBD (needs capex). */
+    var evRev = energy.map(function(e){ return 2.5*e; });
+    var revReturn = energy.map(function(e){ return 0.03*2.5*e; });
+    var gpFeeArr = revReturn.map(function(v){ return -0.2*v; });
+    var revReturnTotal = revReturn.reduce(function(a,b){return a+b;}, 0);
+    var gpFeeTotal = gpFeeArr.reduce(function(a,b){return a+b;}, 0);
+    var fundInflows = revReturn.map(function(v,i){ return v + gpFeeArr[i]; });
+    var fundCum = [], fc = 0;
+    fundInflows.forEach(function(v){ fc += v; fundCum.push(fc); });
+
     return {
       id: id, params: {utilFactor:utilFactor, elec0:elec0, multiple:multiple, flat:flat7, einf:einf, disc:disc},
       rev: rev, gp: gp, energy: energy, tariff: tariff, elec: elec, util: utilArr, gpv: gpv,
@@ -121,7 +138,17 @@
       unitMargin: energy[mature] > 0 ? gp[mature] / energy[mature] : 0,
       installedKw: installedKw, kweff: kweffSum, units: units, rows: rows,
       rowShare: shares.map(function(v){ return v / shareSum; }),
-      revM: revM, revF: revF
+      revM: revM, revF: revF,
+      netProfit: null, netProfitPv: null,
+      projectNetCf: totalGP, projectIrr: null,
+      fund: {
+        evRevenue: evRev, evRevenueTotal: evRev.reduce(function(a,b){return a+b;}, 0),
+        revReturn: revReturn, gpFeeArr: gpFeeArr,
+        fixed: null, fixedTotal: null, principal: null,
+        revReturnTotal: revReturnTotal, gpFeeTotal: gpFeeTotal,
+        inflows: fundInflows, inflowsTotal: revReturnTotal + gpFeeTotal,
+        cum: fundCum, irr: null, roi: null
+      }
     };
   }
 
@@ -190,6 +217,7 @@
       gpMargin:totalGP/totalRev,
       fund:{fixed:fixed, fixedTotal:fixed*N, revReturnTotal:revReturn.reduce(function(a,b){return a+b;},0),
             gpFeeTotal:gpFee.reduce(function(a,b){return a+b;},0),
+            evRevenueTotal: 2.5*totalEnergy,
             principal:s.capexTotal, inflows:totalInflow, irr:fundIrr, roi:fundRoi, cf:investorCF}
     };
   }

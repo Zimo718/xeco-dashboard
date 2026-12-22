@@ -90,6 +90,28 @@ body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;color:var(--txt);
 /* table */
 .tbl-wrap{margin-top:14px;overflow-x:auto;border-radius:12px;border:1px solid var(--line)}
 table{width:100%;border-collapse:collapse;font-size:12px;min-width:900px}
+table#sumTbl{min-width:1080px}
+table#fundTbl{min-width:1080px}
+table#fundTbl td.name,table#fundTbl td.name .sub{white-space:normal}
+table#fundTbl td.name .sub{max-width:190px}
+table#sumTbl td.name .sub{white-space:normal}
+table#siteTbl{min-width:820px}
+table#inpGlob{min-width:640px}
+table#inpPort{min-width:960px}
+table#inpTerms{min-width:640px}
+.sites{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:14px}
+@media(max-width:900px){.sites{grid-template-columns:1fr}}
+.site{border:1px solid var(--line);border-radius:12px;padding:14px;background:rgba(255,255,255,.015)}
+.site h3{font-size:11.5px;letter-spacing:.04em;color:var(--txt);font-weight:700;margin-bottom:8px}
+.site h3 span{color:var(--dim);font-weight:400;font-size:10.5px}
+.site table{min-width:0;font-size:11px}
+.site th,.site td{padding:5px 8px}
+.site .stat{display:grid;grid-template-columns:minmax(150px,auto) 1fr;gap:2px 14px;font-size:10.5px;margin-top:8px}
+.site .stat dt{color:var(--dim);font-family:var(--mono)}
+.site .stat dd{color:var(--muted);font-family:var(--mono);text-align:right}
+.site .grand{margin-top:8px;padding-top:8px;border-top:1px solid var(--line2);display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--txt)}
+.site .grand b{color:var(--cyan)}
+.subhead{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin:18px 0 4px}
 th,td{padding:10px 9px;text-align:right;white-space:nowrap}
 th:first-child,td:first-child{text-align:left}
 th:nth-child(2),td:nth-child(2){text-align:left}
@@ -186,8 +208,7 @@ footer b{color:var(--muted)}
     <div class="tbl-wrap">
       <table id="sumTbl">
         <thead><tr>
-          <th>Portfolio</th><th>Model type</th><th>kW</th><th>Term</th>
-          <th>Y1 revenue</th><th>Revenue (10Y)</th><th>GP (10Y)</th><th>GP-PV (8Y@8%)</th><th>Net PV (10Y@8%)</th><th>IRR (10Y)</th><th>Capex</th>
+          <th>Portfolio</th><th>Charger mix (units × kW)</th><th>Units</th><th>Installed kW</th><th>Y1 energy kWh</th><th>Revenue (10Y)</th><th>GP (10Y)</th><th>GP-PV (8Y @ 8%)</th><th>Net Profit PV (10Y @ 8%)</th><th>IRR (10Y)</th>
         </tr></thead>
         <tbody></tbody>
       </table>
@@ -203,6 +224,174 @@ footer b{color:var(--muted)}
   </div>
 
   <div class="card" style="margin-top:16px">
+    <h2>Portfolio A · site-level capacity &amp; contract summary</h2>
+    <p style="font-size:11.5px;color:var(--dim);line-height:1.6">青衣 A/B 區 + 田心（洪水橋）PHASE 1–3 — from the Summary sheet of the v2 workbook (rows 18–60). Per-site nameplate capacity, gun configuration, contract status and source-project run-rate.</p>
+    <div class="sites">
+      <div>
+        <div class="site">
+          <h3>青衣 A 區 · Tsing Yi A</h3>
+          <table><thead><tr><th>kW</th><th>unit</th><th>gun</th><th>per gun kW</th></tr></thead>
+            <tbody>
+              <tr><td>480</td><td>1</td><td>6</td><td>80</td></tr>
+              <tr><td>240</td><td>1</td><td>3</td><td>80</td></tr>
+              <tr><td>180</td><td>3</td><td>6</td><td>90</td></tr>
+              <tr><td>60</td><td>2</td><td>2</td><td>60</td></tr>
+            </tbody></table>
+          <dl class="stat">
+            <dt>Contract Period</dt><dd>9 yrs</dd>
+            <dt>Implementation Status</dt><dd>Operating</dd>
+            <dt>Starting Date</dt><dd>2025.08.19</dd>
+            <dt>Total kW per Hour</dt><dd>1,380</dd>
+            <dt>Charging Fee (per kW) List Price</dt><dd>2.8</dd>
+            <dt>Utilization (hours per day)</dt><dd>4</dd>
+            <dt>Total kW per Year</dt><dd>1,987,200</dd>
+          </dl>
+        </div>
+        <div class="site" style="margin-top:14px">
+          <h3>青衣 B 區 · Tsing Yi B</h3>
+          <table><thead><tr><th>kW</th><th>unit</th><th>gun</th><th>per gun kW</th></tr></thead>
+            <tbody>
+              <tr><td>960</td><td>1</td><td>8</td><td>120</td></tr>
+              <tr><td>300</td><td>2</td><td>4</td><td>150</td></tr>
+              <tr><td>240</td><td>1</td><td>2</td><td>120</td></tr>
+            </tbody></table>
+          <dl class="stat">
+            <dt>Contract Period</dt><dd>9 yrs</dd>
+            <dt>Implementation Status</dt><dd>Operating</dd>
+            <dt>Starting Date</dt><dd>2026.07.26</dd>
+            <dt>Total kW per Hour</dt><dd>1,800</dd>
+            <dt>Charging Fee (per kW) List Price</dt><dd>2.8</dd>
+            <dt>Utilization (hours per day)</dt><dd>4</dd>
+            <dt>Total kW per Year</dt><dd>2,592,000</dd>
+          </dl>
+        </div>
+        <div class="site" style="margin-top:14px">
+          <div class="grand"><span>GRAND Total kW per Hour (Tsing Yi)</span><b>3,180</b></div>
+          <div class="grand" style="border-top:none;padding-top:0"><span>GRAND Total kW per Year (Tsing Yi)</span><b>4,579,200</b></div>
+        </div>
+      </div>
+      <div>
+        <div class="site">
+          <h3>田心（洪水橋）PHASE 1</h3>
+          <table><thead><tr><th>kW</th><th>unit</th><th>gun</th><th>per gun kW</th></tr></thead>
+            <tbody><tr><td>480</td><td>1</td><td>6</td><td>80</td></tr></tbody></table>
+          <dl class="stat">
+            <dt>Contract Period</dt><dd>9 yrs</dd>
+            <dt>Implementation Status</dt><dd>Operating</dd>
+            <dt>Starting Date</dt><dd>2025.09.05</dd>
+            <dt>Total kW per Hour</dt><dd>480</dd>
+            <dt>Charging Fee (per kW) List Price</dt><dd>2.8</dd>
+            <dt>Utilization (hours per day)</dt><dd>4</dd>
+            <dt>Total kW per Year</dt><dd>691,200</dd>
+          </dl>
+        </div>
+        <div class="site" style="margin-top:14px">
+          <h3>田心（洪水橋）PHASE 2</h3>
+          <table><thead><tr><th>kW</th><th>unit</th><th>gun</th><th>per gun kW</th></tr></thead>
+            <tbody>
+              <tr><td>480</td><td>1</td><td>4</td><td>120</td></tr>
+              <tr><td>240</td><td>1</td><td>2</td><td>120</td></tr>
+            </tbody></table>
+          <dl class="stat">
+            <dt>Contract Period</dt><dd>—</dd>
+            <dt>Implementation Status</dt><dd>Operating</dd>
+            <dt>Starting Date</dt><dd>2025.12.22</dd>
+            <dt>Total kW per Hour</dt><dd>720</dd>
+            <dt>Charging Fee (per kW) List Price</dt><dd>2.8</dd>
+            <dt>Utilization (hours per day)</dt><dd>4</dd>
+            <dt>Total kW per Year</dt><dd>1,036,800</dd>
+          </dl>
+        </div>
+        <div class="site" style="margin-top:14px">
+          <h3>田心（洪水橋）PHASE 3</h3>
+          <table><thead><tr><th>kW</th><th>unit</th><th>gun</th><th>per gun kW</th></tr></thead>
+            <tbody>
+              <tr><td>360</td><td>2</td><td>6</td><td>120</td></tr>
+              <tr><td>120</td><td>0</td><td>0</td><td>0</td></tr>
+            </tbody></table>
+          <dl class="stat">
+            <dt>Contract Period</dt><dd>—</dd>
+            <dt>Implementation Status</dt><dd>Operating</dd>
+            <dt>Starting Date</dt><dd>2026.05.01</dd>
+            <dt>Total kW per Hour</dt><dd>720</dd>
+            <dt>Charging Fee (per kW) List Price</dt><dd>2.8</dd>
+            <dt>Utilization (hours per day)</dt><dd>4</dd>
+            <dt>Total kW per Year</dt><dd>1,036,800</dd>
+          </dl>
+        </div>
+        <div class="site" style="margin-top:14px">
+          <div class="grand"><span>GRAND Total kW per Hour (Tin Sum)</span><b>1,920</b></div>
+          <div class="grand" style="border-top:none;padding-top:0"><span>GRAND Total kW per Year (Tin Sum)</span><b>2,764,800</b></div>
+        </div>
+      </div>
+    </div>
+    <div class="defnote">
+      <b>Note</b>
+      <span>Total kW per Hour = Σ (kW × units); per gun kW = rated kW ÷ guns per unit; Total kW per Year = kW per Hour × utilisation × 360 days (per source project summary). The financial model above applies the unified 365-day, ramped-utilisation basis, so its energy / revenue lines differ from these nameplate capacity figures. Portfolio A total = 3,180 + 1,920 = 5,100 kW per Hour, matching the model's installed capacity.</span>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h2>Inputs &amp; logic — single source of truth</h2>
+    <p style="font-size:11.5px;color:var(--dim);line-height:1.6">From the Inputs sheet of the v2 workbook (rows 4–43). Yellow cells in Excel are editable inputs; grey cells are TBD — once a number is entered, Net Profit / IRR / Fund Return auto-calculate.</p>
+
+    <div class="subhead">① Global parameters</div>
+    <div class="tbl-wrap">
+      <table id="inpGlob">
+        <thead><tr><th>Parameter</th><th>Value</th><th>Unit</th><th>Rationale</th></tr></thead>
+        <tbody>
+          <tr><td class="name">Start year</td><td>2027</td><td>yr</td><td style="text-align:left;font-family:'Segoe UI',system-ui,sans-serif;font-size:10.5px;color:var(--dim)">Modelling convention: all portfolios aligned to a common 2027 start (original TKO began 2028; one idle year avoided)</td></tr>
+          <tr><td class="name">Projection years</td><td>10</td><td>yr</td><td style="text-align:left;font-family:'Segoe UI',system-ui,sans-serif;font-size:10.5px;color:var(--dim)">Modelling horizon: 10-year explicit forecast (cash flow / DCF)</td></tr>
+          <tr><td class="name">Operating days / year</td><td>365</td><td>days</td><td style="text-align:left;font-family:'Segoe UI',system-ui,sans-serif;font-size:10.5px;color:var(--dim)">Unified to 365 (source used 360 per site, 365 in summary; single basis applied)</td></tr>
+          <tr><td class="name">Discount rate</td><td>8%</td><td>%</td><td style="text-align:left;font-family:'Segoe UI',system-ui,sans-serif;font-size:10.5px;color:var(--dim)">Hurdle rate 8% per management guidance (source GP-PV used 10%; revised)</td></tr>
+          <tr><td class="name">Idle loss</td><td>2%</td><td>%</td><td style="text-align:left;font-family:'Segoe UI',system-ui,sans-serif;font-size:10.5px;color:var(--dim)">Carried from original model (2% unavailability loss)</td></tr>
+          <tr><td class="name">Charging efficiency</td><td>93%</td><td>%</td><td style="text-align:left;font-family:'Segoe UI',system-ui,sans-serif;font-size:10.5px;color:var(--dim)">Carried from original model: 93% round-trip efficiency</td></tr>
+          <tr><td class="name">Electricity inflation</td><td>2%</td><td>%/yr</td><td style="text-align:left;font-family:'Segoe UI',system-ui,sans-serif;font-size:10.5px;color:var(--dim)">Carried from original model: purchase price +2% per year</td></tr>
+          <tr><td class="name">O&amp;M inflation</td><td>3%</td><td>%/yr</td><td style="text-align:left;font-family:'Segoe UI',system-ui,sans-serif;font-size:10.5px;color:var(--dim)">Carried from TKO model: O&amp;M +3% per year (A/C have no O&amp;M data)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="subhead">② Portfolio parameters (identical fields for all · blank = TBD)</div>
+    <div class="tbl-wrap">
+      <table id="inpPort">
+        <thead><tr>
+          <th>Portfolio</th><th>Installed kW</th><th>Elec base HKD/kWh</th><th>Default multiple</th><th>Line loss HKD/kWh</th><th>Annual O&amp;M</th><th>Annual rent</th><th>Capex</th><th>Deposit</th><th>Operating 1/0</th>
+        </tr></thead>
+        <tbody>
+          <tr><td class="name"><span class="dot" style="background:#2E96FF"></span>Portfolio A</td><td>5,100</td><td>1.30</td><td>1.92</td><td>0</td><td style="color:var(--dim)">TBD</td><td style="color:var(--dim)">TBD</td><td style="color:var(--dim)">TBD</td><td style="color:var(--dim)">TBD</td><td>1</td></tr>
+          <tr><td class="name"><span class="dot" style="background:#7CC5FF"></span>Portfolio C</td><td>4,110</td><td>1.30</td><td>1.92</td><td>0</td><td style="color:var(--dim)">TBD</td><td style="color:var(--dim)">TBD</td><td style="color:var(--dim)">TBD</td><td style="color:var(--dim)">TBD</td><td>1</td></tr>
+          <tr><td class="name"><span class="dot" style="background:#46D6E6"></span>TKO</td><td>3,100</td><td>1.50</td><td>1.70</td><td>0.03</td><td>807,050</td><td>1,368,000</td><td>28,352,500</td><td>600,000</td><td>1</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="sens-note" style="font-size:10.5px;color:var(--dim);margin-top:8px">Source: A/C = "20261028 Project Analysis v2.1" (GP only); TKO = "TKO v4.0". A/C O&amp;M / rent / capex not provided by source → grey TBD, auto-fills once entered.</p>
+
+    <div class="subhead">③ Investment terms (per Term Sheet · editable)</div>
+    <div class="tbl-wrap">
+      <table id="inpTerms">
+        <thead><tr><th>Term</th><th>Value</th><th>Unit</th><th>Term Sheet basis</th></tr></thead>
+        <tbody>
+          <tr><td class="name">Fixed Return (simple p.a. of Capital Contribution)</td><td>6.6%</td><td>%/yr</td><td style="text-align:left;font-family:'Segoe UI',system-ui,sans-serif;font-size:10.5px;color:var(--dim)">Term Sheet: 6.6% simple interest p.a., paid semi-annually (annual = capital × 6.6%)</td></tr>
+          <tr><td class="name">EV Project Revenue Return (of EV Project Revenue)</td><td>3%</td><td>%</td><td style="text-align:left;font-family:'Segoe UI',system-ui,sans-serif;font-size:10.5px;color:var(--dim)">Term Sheet: investors receive 3% of gross revenue (per EV Project Revenue definition)</td></tr>
+          <tr><td class="name">EV Project Revenue unit rate</td><td>2.5</td><td>HKD/kWh</td><td style="text-align:left;font-family:'Segoe UI',system-ui,sans-serif;font-size:10.5px;color:var(--dim)">Term Sheet: HK$2.5 per kW usage — here applied per kWh used (basis to confirm)</td></tr>
+          <tr><td class="name">GP performance fee (deducted from Revenue Return)</td><td>20%</td><td>%</td><td style="text-align:left;font-family:'Segoe UI',system-ui,sans-serif;font-size:10.5px;color:var(--dim)">Term Sheet: 20% of revenue return paid as GP post-investment performance fee (excl. carry)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="defnote">
+      <b>④ Calculation logic (identical for all portfolios)</b>
+      <span>Energy = units × kW × 93% efficiency × utilisation (h/day) × 365 × (1 − 2% idle); Revenue = energy × tariff × multiple.</span>
+      <span>GP = Revenue − electricity cost; Net Profit = GP − line loss − O&amp;M − rent; project cash flow = operating profit + deposit + capex.</span>
+      <span>GP-PV / Net Profit PV = present value at 8%; IRR = on 10-year cash flow. Operating flag 1/0 includes or excludes the model.</span>
+      <span>Start 2027 · 10 years · discount 8% · 365 days · 93% efficiency · 2% idle · tariff +2%/yr · O&amp;M +3%/yr. Capex in two tranches (Y1/Y2 50% each) · deposit paid Y1 / returned Y10.</span>
+      <span>Fund: Fixed 6.6% simple + Revenue 3% (GP takes 20%) per Term Sheet; Revenue measured at HK$2.5 per usage. A/C O&amp;M · rent · capex · deposit not in source → grey TBD; Net / IRR / Fund auto-calculate once filled.</span>
+      <span>C original 7/30/60 kW mis-used 55.8 kWh/h → corrected to kW × 0.93 (physical ceiling).</span>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
     <h2>Fund Return — investor cash flow per Term Sheet</h2>
     <div class="kpis" style="grid-template-columns:repeat(4,1fr);margin:0 0 4px">
       <div class="kpi"><div class="k">Fixed return</div><div class="v">6.6%</div><div class="s">simple p.a. · paid semi-annually</div></div>
@@ -213,7 +402,7 @@ footer b{color:var(--muted)}
     <div class="tbl-wrap">
       <table id="fundTbl">
         <thead><tr>
-          <th>Portfolio</th><th>Fixed return (10Y)</th><th>Revenue return (gross, 10Y)</th><th>GP fee (20%, 10Y)</th><th>Principal (Y10)</th><th>Total investor inflows</th><th>Fund IRR (10Y)</th><th>Fund ROI</th>
+          <th>Portfolio</th><th>EV Project Revenue (10Y)</th><th>Fixed Return (10Y)</th><th>Revenue Return (gross, 10Y)</th><th>GP fee (20%, 10Y)</th><th>Principal (Y10)</th><th>Investor inflows (10Y)</th><th>Fund IRR (10Y)</th><th>Fund ROI</th>
         </tr></thead>
         <tbody id="fundBody"></tbody>
       </table>
@@ -221,7 +410,8 @@ footer b{color:var(--muted)}
     <div class="defnote">
       <b>Term Sheet</b>
       <span>Fixed Return = capital contribution × 6.6% simple p.a. · Revenue Return = 3% of EV Project Revenue (2.5 HKD/kWh × energy sold), of which 20% is a GP performance fee · principal repaid at maturity (assumed end of Year 10).</span>
-      <span><b>Capital contribution</b> = each portfolio's capex. Portfolio A / C lack a capex figure in the source → Fund IRR / ROI show TBD and auto-calculate once filled. Combined fund IRR is therefore TBD.</span>
+      <span><b>EV Project Revenue (10Y)</b> = memo 2.5 × 10-year energy sold. <b>Investor inflows (10Y)</b> = fixed + revenue return − GP fee + principal (workbook row 58; for A/C, capex-blank items are 0 so inflows = revenue return net of the 20% GP fee).</span>
+      <span><b>Capital contribution</b> = each portfolio's capex. Portfolio A / C lack a capex figure in the source → Fixed Return, Principal, Fund IRR / ROI show TBD and auto-calculate once filled. Combined fund IRR is therefore TBD.</span>
     </div>
   </div>
 
@@ -255,10 +445,14 @@ footer b{color:var(--muted)}
     var S = X.scenarios[scn] || X.scenarios.base;
     var t = X.runTKO(S.TKO), a = X.runA(S.A), c = X.runC(S.C);
     return {
-      TKO: {annRev:t.y1rev, revenue:t.totalRev, gp:t.gpTotal, gpPv:t.gpPv8, netPv:t.netPv, irr:t.irr, capex:t.params.capexTotal, fund:t.fund},
-      A:   {annRev:a.y1rev, revenue:a.totalRev, gp:a.totalGP, gpPv:a.gpPv8, netPv:null, irr:null, capex:null},
-      C:   {annRev:c.y1rev, revenue:c.totalRev, gp:c.totalGP, gpPv:c.gpPv8, netPv:null, irr:null, capex:null}
+      TKO: {annRev:t.y1rev, revenue:t.totalRev, gp:t.gpTotal, gpPv:t.gpPv8, netPv:t.netPv, irr:t.irr, capex:t.params.capexTotal, fund:t.fund, y1energy:t.energy[0], units:t.params.qty},
+      A:   {annRev:a.y1rev, revenue:a.totalRev, gp:a.totalGP, gpPv:a.gpPv8, netPv:null, irr:null, capex:null, fund:a.fund, y1energy:a.y1energy, units:a.units},
+      C:   {annRev:c.y1rev, revenue:c.totalRev, gp:c.totalGP, gpPv:c.gpPv8, netPv:null, irr:null, capex:null, fund:c.fund, y1energy:c.y1energy, units:c.units}
     };
+  }
+  function mixTxt(key){
+    if(key === "TKO") return "31×100kW";
+    return X.CLASSES[key].filter(function(c){ return c.units > 0; }).map(function(c){ return c.units+"×"+c.kw+"kW"; }).join(" + ");
   }
 
   function money(v){
@@ -285,15 +479,16 @@ footer b{color:var(--muted)}
       revenue: PORTS.reduce(function(a,p){ return a + R[p.key].revenue; }, 0),
       gp: PORTS.reduce(function(a,p){ return a + R[p.key].gp; }, 0),
       gpPv: PORTS.reduce(function(a,p){ return a + R[p.key].gpPv; }, 0),
-      netPv: R.TKO.netPv
+      netPv: R.TKO.netPv,
+      y1energy: PORTS.reduce(function(a,p){ return a + R[p.key].y1energy; }, 0)
     };
 
-    /* KPI tiles */
+    /* KPI tiles — workbook Portfolio totals (kW · GP 10Y · GP-PV 8Y @ disc) + revenue */
     var kpis=[
-      {k:"Installed capacity", v:T.kw.toLocaleString()+" kW", s:"3 portfolios · "+T.units+" chargers"},
-      {k:"Total revenue", v:money(T.revenue), s:"HKD · 10Y (2027–2036)"},
-      {k:"Gross profit", v:money(T.gp), s:"revenue − electricity · HKD · 10Y"},
-      {k:"GP-PV", v:money(T.gpPv), s:"PV of GP · 8Y @ "+dTxt}
+      {k:"Total installed kW", v:T.kw.toLocaleString()+" kW", s:"3 portfolios · "+T.units+" chargers"},
+      {k:"Total GP (10Y)", v:money(T.gp), s:"revenue − electricity · HKD · 10Y"},
+      {k:"Aggregate GP-PV (8Y @ "+dTxt+")", v:money(T.gpPv), s:"PV of GP · 8Y @ "+dTxt},
+      {k:"Total revenue (10Y)", v:money(T.revenue), s:"HKD · 10Y (2027–2036)"}
     ];
     document.getElementById("kpis").innerHTML=kpis.map(function(it){
       return '<div class="kpi"><div class="k">'+it.k+'</div><div class="v">'+it.v+'</div><div class="s">'+it.s+'</div></div>';
@@ -325,29 +520,29 @@ footer b{color:var(--muted)}
         '<div class="bar-sub">'+p.sub+'</div></div>';
     }).join("");
 
-    /* summary table */
+    /* summary table — workbook Summary rows 9–13 (Portfolio A, Portfolio C, TKO, TOTAL) */
     var tb=document.querySelector("#sumTbl tbody");
+    var PKEY={}; PORTS.forEach(function(p){ PKEY[p.key]=p; });
+    var SORDER=["A","C","TKO"];
     var html="";
-    PORTS.forEach(function(p){
-      var r=R[p.key];
-      var chip = p.href ? '<span class="go-mini">open →</span>' : '';
-      html+='<tr'+(p.href?' class="drill" data-href="'+p.href+'" tabindex="0"':'')+'>'+
-        '<td class="name"><span class="dot" style="background:'+p.color+'"></span>'+p.name+chip+'<span class="sub">'+p.sub+'</span></td>'+
-        '<td class="name" style="font-weight:400;color:var(--muted)">'+p.modelType+'</td>'+
+    SORDER.forEach(function(key){
+      var p=PKEY[key], r=R[key];
+      html+='<tr class="drill" data-href="'+p.href+'" tabindex="0">'+
+        '<td class="name"><span class="dot" style="background:'+p.color+'"></span>'+p.name+'<span class="go-mini">open →</span><span class="sub">'+p.modelType+' · '+p.horizon+'</span></td>'+
+        '<td style="text-align:left;font-family:var(--mono);font-size:10.5px;color:var(--muted);white-space:normal;min-width:210px;line-height:1.5">'+mixTxt(key)+'</td>'+
+        '<td>'+r.units+'</td>'+
         '<td>'+p.kw.toLocaleString()+'</td>'+
-        '<td>'+p.horizon+'</td>'+
-        '<td>'+money(r.annRev)+'</td>'+
+        '<td>'+Math.round(r.y1energy).toLocaleString()+'</td>'+
         '<td>'+money(r.revenue)+'</td>'+
         '<td>'+money(r.gp)+'</td>'+
         '<td>'+money(r.gpPv)+'</td>'+
         '<td>'+(r.netPv==null?'<span style="color:var(--dim)">TBD</span>':money(r.netPv))+'</td>'+
         '<td>'+(r.irr==null?'<span style="color:var(--dim)">TBD</span>':pct(r.irr))+'</td>'+
-        '<td>'+(r.capex==null?'<span style="color:var(--dim)">—</span>':money(r.capex))+'</td>'+
       '</tr>';
     });
-    html+='<tr class="tot"><td class="name">XECO TOTAL</td><td>all portfolios</td><td>'+T.kw.toLocaleString()+
-      '</td><td>—</td><td>'+money(T.annRev)+'</td><td>'+money(T.revenue)+'</td><td>'+money(T.gp)+
-      '</td><td>'+money(T.gpPv)+'</td><td>'+money(T.netPv)+'</td><td>—</td><td>'+mfix(R.TKO.capex)+'</td></tr>';
+    html+='<tr class="tot"><td class="name">TOTAL</td><td style="text-align:left;font-weight:400;color:var(--dim);font-family:\'Segoe UI\',system-ui,sans-serif;font-size:11px">All portfolios</td><td>'+T.units+
+      '</td><td>'+T.kw.toLocaleString()+'</td><td>'+Math.round(T.y1energy).toLocaleString()+'</td><td>'+money(T.revenue)+'</td><td>'+money(T.gp)+
+      '</td><td>'+money(T.gpPv)+'</td><td>'+money(T.netPv)+'</td><td>n/a</td></tr>';
     tb.innerHTML=html;
     tb.querySelectorAll('tr.drill').forEach(function(tr){
       function go(){ window.location.href = tr.getAttribute('data-href'); }
@@ -355,23 +550,38 @@ footer b{color:var(--muted)}
       tr.addEventListener('keydown', function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); go(); } });
     });
 
-    /* fund return table — investor cash flow per Term Sheet */
-    var f=R.TKO.fund;
+    /* fund return table — workbook Fund Return sheet (A, C, TKO, FUND TOTAL) */
     var fundHtml="";
-    [PORTS[1], PORTS[2]].forEach(function(p){
+    SORDER.forEach(function(key){
+      var p=PKEY[key], f=R[key].fund;
+      var isTKO = key==="TKO";
+      var inflowTot = f.inflowsTotal!=null ? f.inflowsTotal : f.inflows;
       fundHtml+='<tr><td class="name"><span class="dot" style="background:'+p.color+'"></span>'+p.name+
         '<span class="sub">'+p.sub+'</span></td>'+
-        '<td colspan="5" style="color:var(--dim)">TBD — needs capex</td>'+
-        '<td style="color:var(--dim)">TBD</td><td style="color:var(--dim)">TBD</td></tr>';
+        '<td>'+mfix(f.evRevenueTotal)+'</td>'+
+        '<td>'+(isTKO?mfix(f.fixedTotal):'<span style="color:var(--dim)">TBD</span>')+'</td>'+
+        '<td>'+mfix(f.revReturnTotal)+'</td>'+
+        '<td>'+mfix(f.gpFeeTotal)+'</td>'+
+        '<td>'+(isTKO?mfix(f.principal):'<span style="color:var(--dim)">TBD</span>')+'</td>'+
+        '<td>'+mfix(inflowTot)+'</td>'+
+        '<td>'+(isTKO?'<span style="color:var(--up);font-weight:700">'+pct(f.irr)+'</span>':'<span style="color:var(--dim)">TBD</span>')+'</td>'+
+        '<td>'+(isTKO?'<span style="color:var(--up);font-weight:700">'+pct(f.roi,1)+'</span>':'<span style="color:var(--dim)">TBD</span>')+'</td></tr>';
     });
-    fundHtml+='<tr><td class="name"><span class="dot" style="background:'+PORTS[0].color+'"></span>TKO<span class="sub">31 units · 3,100 kW</span></td>'+
-      '<td>'+mfix(f.fixedTotal)+'</td>'+
-      '<td>'+mfix(f.revReturnTotal)+'</td>'+
-      '<td>'+mfix(f.gpFeeTotal)+'</td>'+
-      '<td>'+mfix(f.principal)+'</td>'+
-      '<td>'+mfix(f.inflows)+'</td>'+
-      '<td style="color:var(--up);font-weight:700">'+pct(f.irr)+'</td>'+
-      '<td style="color:var(--up);font-weight:700">'+pct(f.roi,1)+'</td></tr>';
+    var sumEv=0, sumRR=0, sumFee=0, sumInflow=0;
+    SORDER.forEach(function(key){
+      var f=R[key].fund;
+      sumEv+=f.evRevenueTotal; sumRR+=f.revReturnTotal; sumFee+=f.gpFeeTotal;
+      sumInflow+=(f.inflowsTotal!=null?f.inflowsTotal:f.inflows);
+    });
+    fundHtml+='<tr class="tot"><td class="name">FUND TOTAL (A + C + TKO)</td>'+
+      '<td>'+mfix(sumEv)+'</td>'+
+      '<td><span style="color:var(--dim);font-weight:400">TBD</span></td>'+
+      '<td>'+mfix(sumRR)+'</td>'+
+      '<td>'+mfix(sumFee)+'</td>'+
+      '<td><span style="color:var(--dim);font-weight:400">TBD</span></td>'+
+      '<td>'+mfix(sumInflow)+'</td>'+
+      '<td><span style="color:var(--dim);font-weight:400">TBD (needs capex, all)</span></td>'+
+      '<td><span style="color:var(--dim);font-weight:400">TBD</span></td></tr>';
     document.getElementById("fundBody").innerHTML=fundHtml;
   }
 

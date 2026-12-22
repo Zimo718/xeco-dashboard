@@ -102,12 +102,25 @@
     <div class="tbl-wrap">
       <table id="classTbl">
         <thead><tr>
-          <th>Class</th><th>Units</th><th>Installed kW</th><th>kW eff (93%)</th><th>Mode</th><th>Price</th><th>Revenue · Y10 (M)</th><th>Share</th>
+          <th>Charger kW</th><th>Units</th><th>kWh/h per unit (=kW×eff)</th><th>Installed kW</th><th>Mode</th><th>Multiple / flat price</th><th>Status 1/0</th><th>kW_eff</th><th>Rev coeff (M)</th><th>GP coeff (M)</th><th>Rev coeff (F)</th><th>Elec coeff (F)</th><th>Revenue · Y10 (M)</th><th>Share</th>
         </tr></thead>
         <tbody></tbody>
       </table>
     </div>
-    <p class="sens-note"><b>Mode M — multiple</b>: revenue = energy × tariff × multiple, GP = energy × tariff × (multiple − 1). The fee-multiple slider scales every M class proportionally; the 960 kW class keeps its 2.00× base premium (2.00 ÷ 1.92). Revenue is the mature year (2036) in HKD millions and recalculates with the drivers.</p>
+    <p class="sens-note"><b>Workbook charger detail (Portfolio A rows 4–12).</b> kWh/h per unit = kW × 93% efficiency; kW_eff = units × kWh/h × status; Rev coeff (M) = kW_eff × multiple; GP coeff (M) = kW_eff × (multiple − 1); the F columns are zero for this all-multiple portfolio. <b>Mode M — multiple</b>: revenue = energy × tariff × multiple, GP = energy × tariff × (multiple − 1). The fee-multiple slider scales every M class proportionally; the 960 kW class keeps its 2.00× base premium (2.00 ÷ 1.92). Revenue · Y10 and Share are the live outputs for the mature year (2036).</p>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <div class="effcard-head">
+      <h2>Key Metrics — Portfolio A</h2>
+      <span class="effcard-badge" style="background:rgba(70,214,230,.14);color:var(--cyan)">live · workbook rows 34–46</span>
+    </div>
+    <div class="tbl-wrap">
+      <table id="keyTbl">
+        <thead><tr><th>Metric</th><th>Value</th><th>Definition / basis</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
   </div>
 
   <div class="card sens">
@@ -123,13 +136,26 @@
     </div>
     <div class="tbl-wrap">
       <table id="modelTbl">
-        <thead><tr>
-          <th>Year</th><th>Util h/day</th><th>Tariff HKD/kWh</th><th>Energy (MWh)</th><th>Revenue</th><th>Electricity cost</th><th>Gross profit</th><th>GP-PV contribution</th>
-        </tr></thead>
+        <thead></thead>
         <tbody></tbody>
       </table>
     </div>
-    <p class="sens-note">HKD, in millions. Every row recalculates when you move a driver. All portfolios are aligned to a common 2027 start: utilisation ramps 6 → 7 → 7.5 → 8 h/day. The discount-rate slider changes GP-PV (above) but intentionally not the nominal revenue / gross profit columns.</p>
+    <p class="sens-note">Workbook row layout (Portfolio A rows 16–31), years as columns. HKD in millions except tariff (HKD/kWh), utilisation (h/day) and energy sold (kWh). Every cell recalculates when you move a driver. All portfolios are aligned to a common 2027 start: utilisation ramps 6 → 7 → 7.5 → 8 h/day. Line loss, O&M, rent, deposit and capex are zero for Portfolio A (blank inputs in the source); operating profit and project cash flow therefore equal GP. The discount-rate slider changes GP-PV / the GP-PV contribution row (above) but intentionally not the nominal revenue / gross profit rows.</p>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <div class="effcard-head">
+      <h2>Fund Return — investor cash flow per Term Sheet</h2>
+      <span class="effcard-badge" style="background:rgba(70,214,230,.14);color:var(--cyan)">live · workbook rows 50–62</span>
+    </div>
+    <div class="tbl-wrap">
+      <table id="fundYrTbl">
+        <thead></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="defnote" id="fundMeta" style="margin-top:12px"></div>
+    <p class="sens-note"><b>Term Sheet:</b> Fixed Return = capital contribution × 6.6% simple p.a.; Revenue Return = 3% of EV Project Revenue (2.5 HKD/kWh × energy sold), of which 20% is a GP performance fee; principal repaid at maturity (assumed end of Year 10). For Portfolio A, capital contribution (capex) is not in the source, so Fixed Return, Principal and therefore Fund IRR / ROI remain TBD; Revenue Return and the GP fee are computed from energy sold, exactly as the workbook does. HKD in millions.</p>
   </div>
 
   <footer>

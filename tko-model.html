@@ -186,6 +186,10 @@ svg{display:block;width:100%;height:auto}
 /* ---- table ---- */
 .tbl-wrap{margin-top:16px;overflow-x:auto;border-radius:12px;border:1px solid var(--line)}
 table{width:100%;border-collapse:collapse;font-size:12px;min-width:720px}
+table#modelTbl{min-width:1120px}
+table#detailTbl{min-width:1080px}
+table#fundYrTbl{min-width:1120px}
+table#keyTbl{min-width:640px}
 th,td{padding:9px 12px;text-align:right;white-space:nowrap}
 th:first-child,td:first-child{text-align:left}
 thead th{font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);
@@ -342,6 +346,23 @@ footer b{color:var(--muted)}
     <div class="sens-note">Each bar re-runs the full model with one driver moved to a low / high value (±15%, fee ±10%), holding all others at the current settings. Wider bar = stronger influence on Project IRR. The white line marks the current base IRR.</div>
   </div>
 
+  <!-- Charger detail -->
+  <div class="card" style="margin-top:16px">
+    <div class="effcard-head">
+      <h2>Charger / site detail</h2>
+      <span class="effcard-badge" style="background:rgba(70,214,230,.14);color:var(--cyan)">live · workbook rows 4–12</span>
+    </div>
+    <div class="tbl-wrap">
+      <table id="detailTbl">
+        <thead><tr>
+          <th>Charger kW</th><th>Units</th><th>kWh/h per unit (=kW×eff)</th><th>Installed kW</th><th>Mode</th><th>Multiple / flat price</th><th>Status 1/0</th><th>kW_eff</th><th>Rev coeff (M)</th><th>GP coeff (M)</th><th>Rev coeff (F)</th><th>Elec coeff (F)</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="sens-note">TKO sheet rows 4–12. kWh/h per unit = 100 kW × 93% efficiency; kW_eff = units × kWh/h × status; Rev coeff (M) = kW_eff × multiple (fee = 1 ÷ (1 − gross margin), workbook 1.70×); GP coeff (M) = kW_eff × (multiple − 1). The F columns are zero (all-multiple portfolio).</p>
+  </div>
+
   <!-- Model table -->
   <div class="card" style="margin-top:16px">
     <div class="effcard-head">
@@ -350,13 +371,41 @@ footer b{color:var(--muted)}
     </div>
     <div class="tbl-wrap">
       <table id="modelTbl">
-        <thead><tr>
-          <th>Year</th><th>Energy (MWh)</th><th>Revenue</th><th>Gross Profit</th><th>Project CF</th><th>Cumulative</th>
-        </tr></thead>
+        <thead></thead>
         <tbody></tbody>
       </table>
     </div>
-    <p class="sens-note">Undiscounted HKD, in millions. Every row recalculates when you move a driver. All portfolios are aligned to a common 2027 start: Y1 (2027) carries 4 h/day utilisation, the first capex tranche and the deposit; utilisation ramps to 6 h/day by Y5 (2031). The discount-rate slider changes NPV / GP-PV (above) but intentionally not this undiscounted table.</p>
+    <p class="sens-note">Workbook row layout (TKO sheet rows 16–31), years as columns. HKD in millions except tariff (HKD/kWh), utilisation (h/day) and energy sold (kWh). Every cell recalculates when you move a driver. All portfolios are aligned to a common 2027 start: Y1 (2027) carries 4 h/day utilisation, the first capex tranche and the deposit; utilisation ramps to 6 h/day by Y5 (2031). The discount-rate slider changes NPV / GP-PV (above) and the GP-PV contribution row, but intentionally not the nominal rows.</p>
+  </div>
+
+  <!-- Key metrics -->
+  <div class="card" style="margin-top:16px">
+    <div class="effcard-head">
+      <h2>Key Metrics — TKO</h2>
+      <span class="effcard-badge" style="background:rgba(70,214,230,.14);color:var(--cyan)">live · workbook rows 34–46</span>
+    </div>
+    <div class="tbl-wrap">
+      <table id="keyTbl">
+        <thead><tr><th>Metric</th><th>Value</th><th>Definition / basis</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Fund return -->
+  <div class="card" style="margin-top:16px">
+    <div class="effcard-head">
+      <h2>Fund Return — investor cash flow per Term Sheet</h2>
+      <span class="effcard-badge" style="background:rgba(70,214,230,.14);color:var(--cyan)">live · workbook rows 50–62</span>
+    </div>
+    <div class="tbl-wrap">
+      <table id="fundYrTbl">
+        <thead></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="defnote" id="fundMeta" style="margin-top:12px"></div>
+    <p class="sens-note"><b>Term Sheet:</b> Fixed Return = capital contribution (capex) × 6.6% simple p.a.; Revenue Return = 3% of EV Project Revenue (2.5 HKD/kWh × energy sold), of which 20% is a GP performance fee; principal repaid at maturity (assumed end of Year 10). HKD in millions.</p>
   </div>
 
   <footer>
@@ -424,8 +473,15 @@ footer b{color:var(--muted)}
   }
 
   /* ============ RUN MODEL ============ */
+  function irrPeriodic(cf){
+    function f(r){ var s=0; for(var i=0;i<cf.length;i++) s+=cf[i]/Math.pow(1+r,i); return s; }
+    var lo=-0.95, hi=1.0;
+    for(var k=0;k<220;k++){ var mid=(lo+hi)/2; if(f(mid)>0) lo=mid; else hi=mid; }
+    return (lo+hi)/2;
+  }
   function run(s){
     var N=M.N, cf=[], gp=[], rev=[], energy=[], cum=[], net=[], c=0;
+    var tariff=[], utilArr=[], plossArr=[], omArr=[], rentArr=[], depArr=[], capArr=[], gpv=[];
     var cap1=s.capexTotal/2, cap2=s.capexTotal/2;
     var fee=1/(1-s.margin);                 // fee multiple derived from gross margin
     for(var i=0;i<N;i++){
@@ -446,23 +502,41 @@ footer b{color:var(--muted)}
       c+=flow;
       cf.push(flow); gp.push(revenue+ecost); rev.push(revenue); energy.push(e); cum.push(c);
       net.push(revenue+ecost+ploss+om+rent);       // Net Profit = GP − line loss − O&M − rent
+      tariff.push(price); utilArr.push(util); plossArr.push(ploss); omArr.push(om);
+      rentArr.push(rent); depArr.push(dep); capArr.push(cap);
+      gpv.push((revenue+ecost)/Math.pow(1+s.disc,i+1));
     }
     var irr=xirr(cf);
     var gpPv=npv(s.disc, gp);                     // GP-PV (10Y @ discount)
     var gpPv8=0;                                  // GP-PV (8Y @ discount) — Excel headline
     for(var k=0;k<Math.min(8,N);k++) gpPv8+=gp[k]/Math.pow(1+s.disc,k+1);
+    var gpPv4=0, gpPv3=0;
+    for(var k4=0;k4<Math.min(4,N);k4++) gpPv4+=gp[k4]/Math.pow(1+s.disc,k4+1);
+    for(var k3=0;k3<Math.min(3,N);k3++) gpPv3+=gp[k3]/Math.pow(1+s.disc,k3+1);
     var netPv=npv(s.disc, net);                   // Net Profit PV (10Y @ discount)
     var ev=npv(s.disc, cf);                       // NPV @ hurdle = NPV of project cash flow
     var pb=payback(cum, cf);
     var totalRev=rev.reduce(function(a,b){return a+b;},0);
     var gpTotal=gp.reduce(function(a,b){return a+b;},0);
+    var totalEnergy=energy.reduce(function(a,b){return a+b;},0);
     var capex=s.capexTotal;
     var installedKw=s.qty*M.kW;
     var lastPrice=s.elec0*Math.pow(1+M.einf, N-1);
+    /* Fund Return per Term Sheet (workbook rows 52–62) */
+    var fixed=s.capexTotal*0.066;
+    var evRev=energy.map(function(e){ return 2.5*e; });
+    var revReturn=energy.map(function(e){ return 0.03*2.5*e; });
+    var gpFeeArr=revReturn.map(function(v){ return -0.2*v; });
+    var inflows=revReturn.map(function(v,i){ return fixed+v+gpFeeArr[i]+(i===N-1?s.capexTotal:0); });
+    var investorCF=inflows.map(function(v,i){ return (i===0?-s.capexTotal:0)+v; });
+    var fundCum=[], fc=0;
+    investorCF.forEach(function(v){ fc+=v; fundCum.push(fc); });
+    var fundIrr=irrPeriodic(investorCF);
     return {
-      cf:cf,gp:gp,rev:rev,energy:energy,cum:cum,irr:irr,gpPv:gpPv,gpPv8:gpPv8,netPv:netPv,ev:ev,
+      cf:cf,gp:gp,rev:rev,energy:energy,cum:cum,irr:irr,gpPv:gpPv,gpPv8:gpPv8,gpPv4:gpPv4,gpPv3:gpPv3,netPv:netPv,ev:ev,
       netCf:c, payback:pb, totalRev:totalRev,
-      gpTotal:gpTotal,
+      gpTotal:gpTotal, totalEnergy:totalEnergy,
+      tariff:tariff, util:utilArr, ploss:plossArr, om:omArr, rent:rentArr, dep:depArr, cap:capArr, net:net, gpv:gpv,
       installedKw:installedKw,
       matureEnergy:energy[N-1],
       matureRev:rev[N-1],
@@ -472,7 +546,15 @@ footer b{color:var(--muted)}
       turnover:totalRev/capex,                      // 10Y revenue ÷ capex
       turnoverAnnual:totalRev/capex/N,              // per-year capital turnover
       investEff:gpPv/capex,                         // GP-PV (10Y) per unit capex
-      netOnCapex:c/capex                            // net return on capex
+      netOnCapex:c/capex,                           // net return on capex
+      fund:{ fixed:fixed, fixedTotal:fixed*N,
+        evRevenue:evRev, evRevenueTotal:evRev.reduce(function(a,b){return a+b;},0),
+        revReturn:revReturn, revReturnTotal:revReturn.reduce(function(a,b){return a+b;},0),
+        gpFeeArr:gpFeeArr, gpFeeTotal:gpFeeArr.reduce(function(a,b){return a+b;},0),
+        principal:s.capexTotal, inflows:inflows,
+        inflowsTotal:inflows.reduce(function(a,b){return a+b;},0),
+        cf:investorCF, cum:fundCum, irr:fundIrr,
+        roi:inflows.reduce(function(a,b){return a+b;},0)/s.capexTotal-1 }
     };
   }
 
@@ -712,25 +794,124 @@ footer b{color:var(--muted)}
     document.getElementById("tornado").innerHTML=html;
   }
 
-  /* ============ TABLE ============ */
-  function renderTable(r){
-    var tb=document.querySelector("#modelTbl tbody");
-    var html="";
-    for(var i=0;i<M.N;i++){
-      var cf=r.cf[i], cum=r.cum[i];
-      html+='<tr>'+
-        '<td>'+(M.start+i)+' <span style="color:var(--dim)">Y'+(i+1)+'</span></td>'+
-        '<td>'+(r.energy[i]/1000).toFixed(1)+'</td>'+
-        '<td>'+money(r.rev[i])+'</td>'+
-        '<td>'+money(r.gp[i])+'</td>'+
-        '<td class="'+(cf>=0?"pos":"neg")+'">'+money(cf)+'</td>'+
-        '<td class="'+(cum>=0?"pos":"neg")+'">'+money(cum)+'</td>'+
-      '</tr>';
-    }
-    html+='<tr class="tot"><td>Total</td><td>'+(r.energy.reduce(function(a,b){return a+b;},0)/1000).toFixed(1)+'</td>'+
-      '<td>'+money(r.totalRev)+'</td><td>'+money(r.gp.reduce(function(a,b){return a+b;},0))+'</td>'+
-      '<td class="'+(r.netCf>=0?"pos":"neg")+'">'+money(r.netCf)+'</td><td>'+money(r.netCf)+'</td></tr>';
+  /* ============ CHARGER / SITE DETAIL (workbook rows 4–12) ============ */
+  function renderDetail(r){
+    var tb=document.querySelector("#detailTbl tbody");
+    var fee=1/(1-state.margin);
+    var kweff=state.qty*M.kW*M.eff;
+    var revM=kweff*fee, gpM=kweff*(fee-1);
+    var html='<tr>'+
+      '<td>'+M.kW+' kW</td>'+
+      '<td>'+state.qty+'</td>'+
+      '<td>'+(M.kW*M.eff).toFixed(1)+'</td>'+
+      '<td>'+r.installedKw.toLocaleString()+'</td>'+
+      '<td>M</td>'+
+      '<td>'+fee.toFixed(2)+'×</td>'+
+      '<td>1</td>'+
+      '<td>'+kweff.toFixed(1)+'</td>'+
+      '<td>'+revM.toFixed(1)+'</td>'+
+      '<td>'+gpM.toFixed(1)+'</td>'+
+      '<td>0.0</td>'+
+      '<td>0.0</td>'+
+    '</tr>';
+    html+='<tr class="tot"><td>Total</td><td>'+state.qty+'</td><td>—</td><td>'+r.installedKw.toLocaleString()+'</td>'+
+      '<td>—</td><td>—</td><td>—</td><td>'+kweff.toFixed(1)+'</td>'+
+      '<td>'+revM.toFixed(1)+'</td><td>'+gpM.toFixed(1)+'</td><td>0.0</td><td>0.0</td></tr>';
     tb.innerHTML=html;
+  }
+
+  /* ============ TABLE — workbook ladder, years as columns ============ */
+  function renderTable(r){
+    var thead=document.querySelector("#modelTbl thead");
+    var tbody=document.querySelector("#modelTbl tbody");
+    var th='<tr><th>Line item</th>';
+    for(var y=0;y<M.N;y++) th+='<th>'+(M.start+y)+'</th>';
+    th+='<th>Total</th></tr>';
+    thead.innerHTML=th;
+
+    function sum(arr){ return arr.reduce(function(a,b){return a+b;},0); }
+    var rows=[
+      {name:"Tariff HKD/kWh", fn:function(i){ return r.tariff[i].toFixed(3); }},
+      {name:"Utilisation h/day", fn:function(i){ return r.util[i].toFixed(1); }},
+      {name:"Energy sold kWh", fn:function(i){ return Math.round(r.energy[i]).toLocaleString(); }, tot:function(){ return Math.round(r.totalEnergy).toLocaleString(); }},
+      {name:"Charging revenue", fn:function(i){ return money(r.rev[i]); }, tot:function(){ return money(r.totalRev); }},
+      {name:"Electricity cost", fn:function(i){ return money(-r.energy[i]*r.tariff[i]); }, cls:"neg", tot:function(){ var s=0; for(var i=0;i<M.N;i++) s-=r.energy[i]*r.tariff[i]; return money(s); }},
+      {name:"Gross profit GP", fn:function(i){ return money(r.gp[i]); }, cls:"pos", tot:function(){ return money(r.gpTotal); }},
+      {name:"Line loss", fn:function(i){ return money(r.ploss[i]); }, cls:"neg", tot:function(){ return money(sum(r.ploss)); }},
+      {name:"O&M", fn:function(i){ return money(r.om[i]); }, cls:"neg", tot:function(){ return money(sum(r.om)); }},
+      {name:"Rent", fn:function(i){ return money(r.rent[i]); }, cls:"neg", tot:function(){ return money(sum(r.rent)); }},
+      {name:"Deposit (±)", fn:function(i){ return money(r.dep[i]); }, tot:function(){ return money(sum(r.dep)); }},
+      {name:"Capex (±)", fn:function(i){ return money(r.cap[i]); }, tot:function(){ return money(sum(r.cap)); }},
+      {name:"Operating profit", fn:function(i){ return money(r.net[i]); }, tot:function(){ return money(sum(r.net)); }},
+      {name:"Project cash flow", fn:function(i){ return money(r.cf[i]); }, cls:"", tot:function(){ return money(r.netCf); }},
+      {name:"Cumulative CF", fn:function(i){ return money(r.cum[i]); }, tot:function(){ return money(r.cum[M.N-1]); }},
+      {name:"GP-PV contribution", fn:function(i){ return money(r.gpv[i]); }, tot:function(){ return money(r.gpPv); }}
+    ];
+    var html="";
+    rows.forEach(function(rw){
+      html+='<tr><td class="name" style="font-weight:600;color:var(--txt)">'+rw.name+'</td>';
+      for(var i=0;i<M.N;i++) html+='<td'+(rw.cls?' class="'+rw.cls+'"':'')+'>'+rw.fn(i)+'</td>';
+      html+='<td>'+((rw.tot)?rw.tot():'—')+'</td></tr>';
+    });
+    tbody.innerHTML=html;
+  }
+
+  /* ============ KEY METRICS (workbook rows 34–46) ============ */
+  function renderMetrics(r){
+    var tb=document.querySelector("#keyTbl tbody");
+    var d=(state.disc*100).toFixed(1);
+    function sum(arr){ return arr.reduce(function(a,b){return a+b;},0); }
+    var rows=[
+      ["Total installed kW", r.installedKw.toLocaleString(), "Σ units × rated kW"],
+      ["First-year energy kWh", Math.round(r.energy[0]).toLocaleString(), "Utilisation × 365 × (1−idle) × ΣkW_eff"],
+      ["Total revenue (10Y)", money(r.totalRev)+" M", "Σ charging revenue, Y1–Y10, nominal HKD"],
+      ["Gross profit GP (10Y)", money(r.gpTotal)+" M", "Σ (revenue − electricity cost), nominal"],
+      ["GP-PV (10Y @ "+d+"%)", money(r.gpPv)+" M", "PV of gross profit · "+d+"% discount · 10 years"],
+      ["GP-PV (8Y @ "+d+"%)", money(r.gpPv8)+" M", "PV of gross profit · "+d+"% discount · first 8 years"],
+      ["GP-PV (4Y @ "+d+"%)", money(r.gpPv4)+" M", "PV of gross profit · "+d+"% discount · first 4 years"],
+      ["GP-PV (3Y @ "+d+"%)", money(r.gpPv3)+" M", "PV of gross profit · "+d+"% discount · first 3 years"],
+      ["Net Profit (10Y)", money(sum(r.net))+" M", "Σ (GP − line loss − O&M − rent), nominal"],
+      ["Net Profit PV (10Y @ "+d+"%)", money(r.netPv)+" M", "PV of net profit · "+d+"% discount · 10 years"],
+      ["Project net cash flow (10Y)", money(r.netCf)+" M", "Σ project CF after capex & deposit (unlevered)"],
+      ["Project IRR (10Y)", pct(r.irr), "IRR of project cash flow, incl. capex & deposit"]
+    ];
+    tb.innerHTML=rows.map(function(rw){
+      return '<tr><td class="name" style="color:var(--txt);font-weight:600">'+rw[0]+'</td><td style="color:var(--txt);font-weight:700">'+rw[1]+'</td>'+
+        '<td style="text-align:left;font-family:\'Segoe UI\',system-ui,sans-serif;font-size:10.5px;color:var(--dim)">'+rw[2]+'</td></tr>';
+    }).join("");
+  }
+
+  /* ============ FUND RETURN (workbook rows 52–62) ============ */
+  function renderFund(r){
+    var f=r.fund;
+    var thead=document.querySelector("#fundYrTbl thead");
+    var tbody=document.querySelector("#fundYrTbl tbody");
+    var th='<tr><th>Line item</th>';
+    for(var y=0;y<M.N;y++) th+='<th>'+(M.start+y)+'</th>';
+    th+='<th>Total</th></tr>';
+    thead.innerHTML=th;
+    var pr=[]; for(var p=0;p<M.N;p++) pr.push(p===M.N-1 ? f.principal : 0);
+    var rows=[
+      {name:"EV Project Revenue (memo = 2.5 × energy sold)", fn:function(i){ return money(f.evRevenue[i]); }, tot:function(){ return money(f.evRevenueTotal); }},
+      {name:"Fixed Return (6.6% simple p.a.)", fn:function(){ return money(f.fixed); }, tot:function(){ return money(f.fixedTotal); }},
+      {name:"Revenue Return (3% of EV Project Revenue)", fn:function(i){ return money(f.revReturn[i]); }, tot:function(){ return money(f.revReturnTotal); }},
+      {name:"Less: GP performance fee (20% of Rev Return)", fn:function(i){ return money(f.gpFeeArr[i]); }, cls:"neg", tot:function(){ return money(f.gpFeeTotal); }},
+      {name:"Principal repayment (at maturity, assumed Y10)", fn:function(i){ return money(pr[i]); }, tot:function(){ return money(f.principal); }},
+      {name:"Investor cash inflow", fn:function(i){ return money(f.inflows[i]); }, tot:function(){ return money(f.inflowsTotal); }},
+      {name:"Investor net cash flow", fn:function(i){ return money(f.cf[i]); }, cls:"", tot:function(){ return money(f.cf.reduce(function(a,b){return a+b;},0)); }},
+      {name:"Cumulative", fn:function(i){ return money(f.cum[i]); }, tot:function(){ return money(f.cum[M.N-1]); }}
+    ];
+    var html="";
+    rows.forEach(function(rw){
+      html+='<tr><td class="name" style="font-weight:600;color:var(--txt)">'+rw.name+'</td>';
+      for(var i=0;i<M.N;i++) html+='<td'+(rw.cls?' class="'+rw.cls+'"':'')+'>'+rw.fn(i)+'</td>';
+      html+='<td>'+rw.tot()+'</td></tr>';
+    });
+    tbody.innerHTML=html;
+    document.getElementById("fundMeta").innerHTML=
+      '<span><b>Fund IRR (10Y)</b> <b style="color:var(--up)">'+pct(f.irr)+'</b></span>'+
+      '<span><b>Fund ROI (10Y total return / investment − 1)</b> <b style="color:var(--up)">'+pct(f.roi,1)+'</b></span>'+
+      '<span><b>Capital contribution</b> = capex '+m1(f.principal)+'</span>';
   }
 
   /* ============ OPERATIONS VIEW ============ */
@@ -822,7 +1003,10 @@ footer b{color:var(--muted)}
     renderCf(r);
     renderRg(r);
     renderTornado(r.irr);
+    renderDetail(r);
     renderTable(r);
+    renderMetrics(r);
+    renderFund(r);
   }
 
   refresh();

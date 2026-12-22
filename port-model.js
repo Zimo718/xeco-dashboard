@@ -243,53 +243,137 @@
     document.getElementById("tornado").innerHTML = html;
   }
 
-  /* ============ CLASS MIX ============ */
+  /* ============ CLASS MIX — workbook charger detail table ============ */
   function renderClasses(r){
     var tb = document.querySelector("#classTbl tbody");
     var html = "";
+    var sRevM = 0, sGpM = 0, sRevF = 0, sElecF = 0;
     r.rows.forEach(function(c, i){
       var revC = r.rowShare[i] * r.y10rev;
+      sRevM += c.revCoefM; sGpM += c.gpCoefM; sRevF += c.revCoefF; sElecF += c.elecCoefF;
       var modeTxt = c.mode === "M" ? '<span class="chip-mode m">M · multiple</span>' : '<span class="chip-mode f">F · flat</span>';
       var priceTxt = c.mode === "M" ? c.price.toFixed(2)+"×" : c.price.toFixed(2)+" /kWh";
       html += '<tr>'+
-        '<td>'+c.label+'</td>'+
+        '<td>'+c.kw+' kW</td>'+
         '<td>'+c.units+'</td>'+
+        '<td>'+c.kwhPerHour.toFixed(1)+'</td>'+
         '<td>'+c.installed.toLocaleString()+'</td>'+
-        '<td>'+c.kweff.toFixed(1)+'</td>'+
         '<td>'+modeTxt+'</td>'+
         '<td>'+priceTxt+'</td>'+
+        '<td>'+c.status+'</td>'+
+        '<td>'+c.kweff.toFixed(1)+'</td>'+
+        '<td>'+c.revCoefM.toFixed(1)+'</td>'+
+        '<td>'+c.gpCoefM.toFixed(1)+'</td>'+
+        '<td>'+c.revCoefF.toFixed(1)+'</td>'+
+        '<td>'+c.elecCoefF.toFixed(1)+'</td>'+
         '<td>'+money(revC)+'</td>'+
         '<td>'+(r.rowShare[i]*100).toFixed(1)+'%</td>'+
       '</tr>';
     });
-    html += '<tr class="tot"><td>Total</td><td>'+r.units+'</td><td>'+r.installedKw.toLocaleString()+'</td>'+
-      '<td>'+r.kweff.toFixed(1)+'</td><td>—</td><td>—</td><td>'+money(r.y10rev)+'</td><td>100%</td></tr>';
+    html += '<tr class="tot"><td>Total</td><td>'+r.units+'</td><td>—</td><td>'+r.installedKw.toLocaleString()+'</td>'+
+      '<td>—</td><td>—</td><td>—</td><td>'+r.kweff.toFixed(1)+'</td>'+
+      '<td>'+sRevM.toFixed(1)+'</td><td>'+sGpM.toFixed(1)+'</td><td>'+sRevF.toFixed(1)+'</td><td>'+sElecF.toFixed(1)+'</td>'+
+      '<td>'+money(r.y10rev)+'</td><td>100%</td></tr>';
     tb.innerHTML = html;
   }
 
-  /* ============ 10-YEAR DETAIL TABLE ============ */
+  /* ============ 10-YEAR MODEL DETAIL — workbook ladder, years as columns ============ */
   function renderTable(r){
-    var tb = document.querySelector("#modelTbl tbody");
-    var html = "";
-    var eTot = 0, revTot = 0, elecTot = 0, gpTot = 0, gpvTot = 0;
-    for(var i=0;i<N;i++){
-      var e = r.elec[i];
-      eTot += r.energy[i]; revTot += r.rev[i]; elecTot += e; gpTot += r.gp[i]; gpvTot += r.gpv[i];
-      html += '<tr>'+
-        '<td>'+(START+i)+' <span style="color:var(--dim)">Y'+(i+1)+'</span></td>'+
-        '<td>'+r.util[i].toFixed(1)+'</td>'+
-        '<td>'+r.tariff[i].toFixed(3)+'</td>'+
-        '<td>'+(r.energy[i]/1000).toFixed(0)+'</td>'+
-        '<td>'+money(r.rev[i])+'</td>'+
-        '<td class="neg">'+money(-e)+'</td>'+
-        '<td class="pos">'+money(r.gp[i])+'</td>'+
-        '<td>'+money(r.gpv[i])+'</td>'+
-      '</tr>';
+    var thead = document.querySelector("#modelTbl thead");
+    var tbody = document.querySelector("#modelTbl tbody");
+    var th = '<tr><th>Line item</th>';
+    for(var y=0;y<N;y++) th += '<th>'+((START+y)+"")+'</th>';
+    th += '<th>Total</th></tr>';
+    thead.innerHTML = th;
+
+    var rows = [];
+    function add(name, fn, cls, totalFn){
+      rows.push({name:name, fn:fn, cls:cls||"", total:totalFn||null});
     }
-    html += '<tr class="tot"><td>Total</td><td>—</td><td>—</td><td>'+(eTot/1000).toFixed(0)+'</td>'+
-      '<td>'+money(revTot)+'</td><td class="neg">'+money(-elecTot)+'</td>'+
-      '<td class="pos">'+money(gpTot)+'</td><td>'+money(gpvTot)+'</td></tr>';
-    tb.innerHTML = html;
+    add("Tariff HKD/kWh", function(i){ return r.tariff[i].toFixed(3); });
+    add("Utilisation h/day", function(i){ return r.util[i].toFixed(1); });
+    add("Energy sold kWh", function(i){ return Math.round(r.energy[i]).toLocaleString(); }, "", function(){ return Math.round(r.energy.reduce(function(a,b){return a+b;},0)).toLocaleString(); });
+    add("Charging revenue", function(i){ return money(r.rev[i]); }, "", function(){ return money(r.totalRev); });
+    add("Electricity cost", function(i){ return money(-r.elec[i]); }, "neg", function(){ return money(-r.elec.reduce(function(a,b){return a+b;},0)); });
+    add("Gross profit GP", function(i){ return money(r.gp[i]); }, "pos", function(){ return money(r.totalGP); });
+    add("Line loss", function(i){ return money(0); }, "", function(){ return money(0); });
+    add("O&M", function(i){ return money(0); }, "", function(){ return money(0); });
+    add("Rent", function(i){ return money(0); }, "", function(){ return money(0); });
+    add("Deposit (±)", function(i){ return money(0); }, "", function(){ return money(0); });
+    add("Capex (±)", function(i){ return money(0); }, "", function(){ return money(0); });
+    add("Operating profit", function(i){ return money(r.gp[i]); }, "pos", function(){ return money(r.totalGP); });
+    add("Project cash flow", function(i){ return money(r.gp[i]); }, "pos", function(){ return money(r.totalGP); });
+    var cum = [], cc = 0;
+    for(var k=0;k<N;k++){ cc += r.gp[k]; cum.push(cc); }
+    add("Cumulative CF", function(i){ return money(cum[i]); }, "pos", function(){ return money(cum[N-1]); });
+    add("GP-PV contribution", function(i){ return money(r.gpv[i]); }, "", function(){ return money(r.gpv.reduce(function(a,b){return a+b;},0)); });
+
+    var html = "";
+    rows.forEach(function(rw){
+      html += '<tr><td class="name" style="font-weight:600">'+rw.name+'</td>';
+      for(var i=0;i<N;i++) html += '<td'+(rw.cls?' class="'+rw.cls+'"':'')+'>'+rw.fn(i)+'</td>';
+      html += '<td class="'+(rw.total?'':'')+'">'+(rw.total ? rw.total() : '—')+'</td></tr>';
+    });
+    tbody.innerHTML = html;
+  }
+
+  /* ============ KEY METRICS — workbook rows 34–46 ============ */
+  function renderMetrics(r){
+    var tb = document.querySelector("#keyTbl tbody");
+    var d = (state.disc*100).toFixed(1);
+    var tbd = '<span style="color:var(--dim)">TBD</span>';
+    var rows = [
+      ["Total installed kW", r.installedKw.toLocaleString(), "Σ units × rated kW"],
+      ["First-year energy kWh", Math.round(r.y1energy).toLocaleString(), "Utilisation × 365 × (1−idle) × ΣkW_eff"],
+      ["Total revenue (10Y)", money(r.totalRev)+" M", "Σ charging revenue, Y1–Y10, nominal HKD"],
+      ["Gross profit GP (10Y)", money(r.totalGP)+" M", "Σ (revenue − electricity cost), nominal"],
+      ["GP-PV (10Y @ "+d+"%)", money(r.gpPv10)+" M", "PV of gross profit · "+d+"% discount · 10 years"],
+      ["GP-PV (8Y @ "+d+"%)", money(r.gpPv8)+" M", "PV of gross profit · "+d+"% discount · first 8 years"],
+      ["GP-PV (4Y @ "+d+"%)", money(r.gpPv4)+" M", "PV of gross profit · "+d+"% discount · first 4 years"],
+      ["GP-PV (3Y @ "+d+"%)", money(r.gpPv3)+" M", "PV of gross profit · "+d+"% discount · first 3 years"],
+      ["Net Profit (10Y)", tbd, "Σ (GP − line loss − O&M − rent), nominal"],
+      ["Net Profit PV (10Y @ "+d+"%)", tbd, "PV of net profit · "+d+"% discount · 10 years"],
+      ["Project net cash flow (10Y)", money(r.projectNetCf)+" M", "Σ project CF after capex & deposit (unlevered)"],
+      ["Project IRR (10Y)", '<span style="color:var(--dim)">TBD (needs capex)</span>', "IRR of project cash flow, incl. capex & deposit"]
+    ];
+    tb.innerHTML = rows.map(function(rw){
+      return '<tr><td class="name">'+rw[0]+'</td><td>'+rw[1]+'</td>'+
+        '<td style="text-align:left;font-family:\'Segoe UI\',system-ui,sans-serif;font-size:10.5px;color:var(--dim)">'+rw[2]+'</td></tr>';
+    }).join("");
+  }
+
+  /* ============ FUND RETURN — workbook block, years as columns ============ */
+  function renderFund(r){
+    var f = r.fund;
+    var thead = document.querySelector("#fundYrTbl thead");
+    var tbody = document.querySelector("#fundYrTbl tbody");
+    var th = '<tr><th>Line item</th>';
+    for(var y=0;y<N;y++) th += '<th>'+((START+y)+"")+'</th>';
+    th += '<th>Total</th></tr>';
+    thead.innerHTML = th;
+
+    var tbdCell = '<span style="color:var(--dim)">TBD</span>';
+    var rows = [
+      {name:"EV Project Revenue (memo = 2.5 × energy sold)", fn:function(i){ return money(f.evRevenue[i]); }, tot:function(){ return money(f.evRevenueTotal); }},
+      {name:"Fixed Return (6.6% simple p.a.)", fn:function(){ return tbdCell; }, tot:function(){ return tbdCell; }},
+      {name:"Revenue Return (3% of EV Project Revenue)", fn:function(i){ return money(f.revReturn[i]); }, tot:function(){ return money(f.revReturnTotal); }},
+      {name:"Less: GP performance fee (20% of Rev Return)", fn:function(i){ return money(f.gpFeeArr[i]); }, cls:"neg", tot:function(){ return money(f.gpFeeTotal); }},
+      {name:"Principal repayment (at maturity, assumed Y10)", fn:function(){ return tbdCell; }, tot:function(){ return tbdCell; }},
+      {name:"Investor cash inflow", fn:function(i){ return money(f.inflows[i]); }, tot:function(){ return money(f.inflowsTotal); }},
+      {name:"Investor net cash flow", fn:function(i){ return money(f.inflows[i]); }, tot:function(){ return money(f.inflowsTotal); }},
+      {name:"Cumulative", fn:function(i){ return money(f.cum[i]); }, tot:function(){ return money(f.cum[N-1]); }}
+    ];
+    var html = "";
+    rows.forEach(function(rw){
+      html += '<tr><td class="name" style="font-weight:600">'+rw.name+'</td>';
+      for(var i=0;i<N;i++) html += '<td'+(rw.cls?' class="'+rw.cls+'"':'')+'>'+rw.fn(i)+'</td>';
+      html += '<td>'+rw.tot()+'</td></tr>';
+    });
+    tbody.innerHTML = html;
+    document.getElementById("fundMeta").innerHTML =
+      '<span><b>Fund IRR (10Y)</b> <span style="color:var(--dim)">TBD (needs capex)</span></span>'+
+      '<span><b>Fund ROI (10Y total return / investment − 1)</b> <span style="color:var(--dim)">TBD (needs capex)</span></span>'+
+      '<span><b>Capital contribution</b> = capex (not in source for this portfolio)</span>';
   }
 
   /* ============ REFRESH ============ */
@@ -300,7 +384,9 @@
     renderGp(r);
     renderTornado(r);
     renderClasses(r);
+    renderMetrics(r);
     renderTable(r);
+    renderFund(r);
   }
   refresh();
 })();

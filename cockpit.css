@@ -200,6 +200,10 @@ footer b{color:var(--muted)}
   padding:2px 8px;border-radius:999px;vertical-align:middle}
 .chip-mode.m{color:#06121F;background:linear-gradient(135deg,#2E96FF,#46D6E6)}
 .chip-mode.f{color:#06121F;background:linear-gradient(135deg,#FFD76B,#FF9F43)}
-table#classTbl{min-width:820px}
-table#modelTbl{min-width:860px}
+table#classTbl{min-width:1180px}
+table#modelTbl{min-width:1120px}
+table#keyTbl{min-width:640px}
+table#keyTbl td:nth-child(2){color:var(--txt);font-weight:700}
+table#fundYrTbl{min-width:1120px}
+table#detailTbl{min-width:1180px}
 .tornado .rv{min-width:64px}

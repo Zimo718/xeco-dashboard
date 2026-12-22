@@ -115,6 +115,14 @@ tbody tr.drill:hover .go-mini{background:var(--grad);color:#06121F;border-color:
   color:var(--dim);background:rgba(255,255,255,.025);border:1px solid var(--line);border-radius:10px;padding:11px 14px}
 .defnote b{color:var(--cyan);font-weight:700}
 
+/* scenario presets */
+.presets{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.preset{cursor:pointer;font-size:12px;font-weight:700;letter-spacing:.02em;color:var(--muted);
+  background:rgba(255,255,255,.035);border:1px solid var(--line);padding:8px 16px;border-radius:999px;
+  transition:.18s}
+.preset:hover{border-color:var(--line2);color:var(--txt)}
+.preset.on{color:#06121F;background:var(--grad);border-color:transparent;box-shadow:0 8px 22px -12px rgba(70,214,230,.7)}
+
 footer{margin:30px 0 40px;padding-top:20px;border-top:1px solid var(--line);color:var(--dim);font-size:11px;line-height:1.7}
 footer b{color:var(--muted)}
 .foot-logo{display:flex;align-items:center;gap:10px;margin-bottom:10px}
@@ -130,6 +138,8 @@ footer b{color:var(--muted)}
     <div class="topnav">
       <a class="on" href="xeco-portfolio.html">Master Portfolio</a>
       <a href="tko-model.html">TKO single-site →</a>
+      <a href="pa-model.html">Portfolio A →</a>
+      <a href="pc-model.html">Portfolio C →</a>
     </div>
     <span class="chip-internal">Internal Use</span>
   </div>
@@ -145,6 +155,13 @@ footer b{color:var(--muted)}
       <span>Discount <b>8%</b></span>
       <span>GP-PV convention <b>8Y @ 8%</b></span>
       <span>Data as of <b>11 Dec 2026 · XECO Master Portfolio v2</b></span>
+      <span>Scenario <b id="scnName">Base case</b></span>
+    </div>
+    <div class="presets" id="presets">
+      <button class="preset on" data-scn="base">Base case</button>
+      <button class="preset" data-scn="down">Downside</button>
+      <button class="preset" data-scn="up">Upside</button>
+      <button class="preset" data-scn="reset">Reset to Excel</button>
     </div>
   </div>
 
@@ -179,7 +196,8 @@ footer b{color:var(--muted)}
       <b>Definitions</b>
       <span><b>GP-PV</b> = PV of gross profit (revenue − electricity); a gross-margin PV, <i>not</i> net of capex and <i>not</i> enterprise value. Unified at 8Y @ 8% for cross-portfolio comparability.</span>
       <span><b>TKO</b> also carries a native 10Y @ 8% DCF (Project IRR 8.50%; Net profit PV 26.1M; GP-PV 10Y 42.5M — see the single-site cockpit for the full cash-flow ladder).</span>
-      <span><b>Portfolio A / C</b> are GP-PV valuations only (no capex schedule → no IRR).</span>
+      <span><b>Portfolio A / C</b> are GP-PV valuations only (no capex schedule → no IRR); both now have their own scenario cockpit.</span>
+      <span><b>Scenario</b> — Base / Downside / Upside re-run all three portfolios through the same engine (Base = Excel). Click any row to open the TKO, Portfolio A or Portfolio C cockpit and drive the assumptions yourself.</span>
       <span><b>Data as of</b> 11 Dec 2026 · XECO Master Portfolio v2 (A/C from the 20261028 Project Analysis v2.1 GP; TKO from the TKO model; all aligned to 2027 start · 10 years · 8% discount · 365 days).</span>
     </div>
   </div>
@@ -197,11 +215,7 @@ footer b{color:var(--muted)}
         <thead><tr>
           <th>Portfolio</th><th>Fixed return (10Y)</th><th>Revenue return (gross, 10Y)</th><th>GP fee (20%, 10Y)</th><th>Principal (Y10)</th><th>Total investor inflows</th><th>Fund IRR (10Y)</th><th>Fund ROI</th>
         </tr></thead>
-        <tbody>
-          <tr><td class="name"><span class="dot" style="background:#2E96FF"></span>Portfolio A<span class="sub">16 units · 5,100 kW</span></td><td colspan="5" style="color:var(--dim)">TBD — needs capex</td><td style="color:var(--dim)">TBD</td><td style="color:var(--dim)">TBD</td></tr>
-          <tr><td class="name"><span class="dot" style="background:#7CC5FF"></span>Portfolio C<span class="sub">138 units · 4,110 kW</span></td><td colspan="5" style="color:var(--dim)">TBD — needs capex</td><td style="color:var(--dim)">TBD</td><td style="color:var(--dim)">TBD</td></tr>
-          <tr><td class="name"><span class="dot" style="background:#46D6E6"></span>TKO<span class="sub">31 units · 3,100 kW</span></td><td>18.71M</td><td>4.25M</td><td>−0.85M</td><td>28.35M</td><td>50.47M</td><td style="color:var(--up);font-weight:700">9.07%</td><td style="color:var(--up);font-weight:700">78.0%</td></tr>
-        </tbody>
+        <tbody id="fundBody"></tbody>
       </table>
     </div>
     <div class="defnote">
@@ -213,34 +227,39 @@ footer b{color:var(--muted)}
 
   <footer>
     <div class="foot-logo"><img src="assets/logo.png" alt="SageRock Capital" onerror="this.style.display='none'"><b>SageRock Capital — internal decision-support tool</b></div>
-    Consolidated from the XECO Master Portfolio v2 workbook: TKO (Pay Rental, 3,100 kW), Portfolio A (Tsing Yi A+B + Tin Sum / Hung Shui Kiu, 5,100 kW) and Portfolio C (7 stations, 4,110 kW). Totals — 12,310 kW, 185 units, total revenue HKD 817,734,460, gross profit HKD 393,501,834, GP-PV (8Y @8%) HKD 214,268,498. Summary level only; drill-down per station lives in the individual workbooks. Not investment advice.
+    Consolidated from the XECO Master Portfolio v2 workbook: TKO (Pay Rental, 3,100 kW), Portfolio A (Tsing Yi A+B + Tin Sum / Hung Shui Kiu, 5,100 kW) and Portfolio C (7 stations, 4,110 kW). Base-case totals — 12,310 kW, 185 units, total revenue HKD 817,734,460, gross profit HKD 393,501,834, GP-PV (8Y @8%) HKD 214,268,498. Scenario presets re-run all three portfolios through the same engine; open any row for its interactive cockpit (TKO, Portfolio A, Portfolio C). Not investment advice.
   </footer>
 
 </div>
 
+<script src="engine.js"></script>
 <script>
 (function(){
   "use strict";
+  var X = window.XECO;
+
   var PORTS=[
-    {name:"TKO (Pay Rental)", sub:"31 units · 100 kW ×31 · single site", kw:3100,
-     horizon:"10 yr", status:"Operating from 2027", modelType:"DCF · XIRR (full cash flow)", annRev:10518741, revenue:159297699,
-     gp:65593170, gpPv:35046960, netPv:26064145, irr:0.085, capex:28352500, color:"#46D6E6", href:"tko-model.html"},
-    {name:"Portfolio A", sub:"16 units · Tsing Yi A+B + Tin Sum / Hung Shui Kiu", kw:5100,
-     horizon:"10 yr", status:"Operating", modelType:"GP-PV only (no capex)", annRev:25607126, revenue:354171084,
-     gp:171142496, gpPv:92874590, netPv:null, irr:null, capex:null, color:"#2E96FF", href:null},
-    {name:"Portfolio C", sub:"138 units · 7 stations · 4,110 kW", kw:4110,
-     horizon:"10 yr", status:"Operating", modelType:"GP-PV only (no capex)", annRev:22579645, revenue:304265677,
-     gp:156766167, gpPv:86346948, netPv:null, irr:null, capex:null, color:"#7CC5FF", href:null}
+    {key:"TKO", name:"TKO (Pay Rental)", sub:"31 units · 100 kW ×31 · single site", kw:3100,
+     horizon:"10 yr", status:"Operating from 2027", modelType:"DCF · XIRR (full cash flow)",
+     color:"#46D6E6", href:"tko-model.html"},
+    {key:"A", name:"Portfolio A", sub:"16 units · Tsing Yi A+B + Tin Sum / Hung Shui Kiu", kw:5100,
+     horizon:"10 yr", status:"Operating", modelType:"GP-PV cockpit (no capex)",
+     color:"#2E96FF", href:"pa-model.html"},
+    {key:"C", name:"Portfolio C", sub:"138 units · 7 stations · 4,110 kW", kw:4110,
+     horizon:"10 yr", status:"Operating", modelType:"GP-PV cockpit (no capex)",
+     color:"#7CC5FF", href:"pc-model.html"}
   ];
-  var T={
-    kw:12310,
-    units:185,
-    annRev:PORTS.reduce(function(a,p){return a+p.annRev;},0),
-    revenue:817734460,
-    gp:393501834,
-    gpPv:214268498,
-    netPv:26064145
-  };
+  var TOT = { kw:12310, units:185 };
+
+  function compute(scn){
+    var S = X.scenarios[scn] || X.scenarios.base;
+    var t = X.runTKO(S.TKO), a = X.runA(S.A), c = X.runC(S.C);
+    return {
+      TKO: {annRev:t.y1rev, revenue:t.totalRev, gp:t.gpTotal, gpPv:t.gpPv8, netPv:t.netPv, irr:t.irr, capex:t.params.capexTotal, fund:t.fund},
+      A:   {annRev:a.y1rev, revenue:a.totalRev, gp:a.totalGP, gpPv:a.gpPv8, netPv:null, irr:null, capex:null},
+      C:   {annRev:c.y1rev, revenue:c.totalRev, gp:c.totalGP, gpPv:c.gpPv8, netPv:null, irr:null, capex:null}
+    };
+  }
 
   function money(v){
     if(v==null) return "—";
@@ -249,73 +268,131 @@ footer b{color:var(--muted)}
     if(Math.abs(v)>=1e3) return (v/1e3).toFixed(0)+"k";
     return String(Math.round(v));
   }
-  function pct(v){ return v==null?"n/a":(v*100).toFixed(2)+"%"; }
+  function mfix(v){ return (v<0?"−":"")+(Math.abs(v)/1e6).toFixed(2)+"M"; }
+  function pct(v,d){ return v==null?"n/a":(v*100).toFixed(d==null?2:d)+"%"; }
   function share(v,total){ return (v/total*100).toFixed(1)+"%"; }
+  function discTxt(v){ return (Math.round(v*1000)/10)+"%"; }
 
-  /* KPI tiles */
-  var kpis=[
-    {k:"Installed capacity", v:T.kw.toLocaleString()+" kW", s:"3 portfolios · "+T.units+" chargers"},
-    {k:"Total revenue", v:money(T.revenue), s:"HKD · 10Y (2027–2036)"},
-    {k:"Gross profit", v:money(T.gp), s:"revenue − electricity · HKD · 10Y"},
-    {k:"GP-PV", v:money(T.gpPv), s:"PV of GP · 8Y @ 8%"}
-  ];
-  document.getElementById("kpis").innerHTML=kpis.map(function(it){
-    return '<div class="kpi"><div class="k">'+it.k+'</div><div class="v">'+it.v+'</div><div class="s">'+it.s+'</div></div>';
-  }).join("");
+  var donutInit = false;
 
-  /* donut capacity mix */
-  var d=document.getElementById("donut");
-  var p1=PORTS[0].kw/T.kw*100, p2=PORTS[1].kw/T.kw*100, p3=PORTS[2].kw/T.kw*100;
-  d.style.setProperty("--p1",p1.toFixed(2));
-  d.style.setProperty("--p2",p2.toFixed(2));
-  d.style.setProperty("--p3",p3.toFixed(2));
-  document.getElementById("donutTotal").textContent=T.kw.toLocaleString();
-  document.getElementById("legendKw").innerHTML=PORTS.map(function(p){
-    return '<div class="li"><i style="background:'+p.color+'"></i><span class="nm">'+p.name+'</span>'+
-      '<span class="pc">'+p.kw.toLocaleString()+' kW · '+share(p.kw,T.kw)+'</span></div>';
-  }).join("");
+  function render(scn){
+    var R = compute(scn);
+    var S = X.scenarios[scn] || X.scenarios.base;
+    var dTxt = discTxt(S.A.disc);
+    var T = {
+      kw: TOT.kw, units: TOT.units,
+      annRev: PORTS.reduce(function(a,p){ return a + R[p.key].annRev; }, 0),
+      revenue: PORTS.reduce(function(a,p){ return a + R[p.key].revenue; }, 0),
+      gp: PORTS.reduce(function(a,p){ return a + R[p.key].gp; }, 0),
+      gpPv: PORTS.reduce(function(a,p){ return a + R[p.key].gpPv; }, 0),
+      netPv: R.TKO.netPv
+    };
 
-  /* GP-PV bars */
-  var maxGp=Math.max.apply(null,PORTS.map(function(p){return p.gpPv;}));
-  document.getElementById("gpbars").innerHTML=PORTS.map(function(p){
-    var w=(p.gpPv/maxGp*100).toFixed(1);
-    return '<div class="bar-row">'+
-      '<div class="bl"><b>'+p.name+'</b><span class="val">'+money(p.gpPv)+' · '+share(p.gpPv,T.gpPv)+'</span></div>'+
-      '<div class="track"><div class="fill" style="width:'+w+'%;background:linear-gradient(90deg,'+p.color+',rgba(70,214,230,.35))"></div></div>'+
-      '<div class="bar-sub">'+p.sub+'</div></div>';
-  }).join("");
+    /* KPI tiles */
+    var kpis=[
+      {k:"Installed capacity", v:T.kw.toLocaleString()+" kW", s:"3 portfolios · "+T.units+" chargers"},
+      {k:"Total revenue", v:money(T.revenue), s:"HKD · 10Y (2027–2036)"},
+      {k:"Gross profit", v:money(T.gp), s:"revenue − electricity · HKD · 10Y"},
+      {k:"GP-PV", v:money(T.gpPv), s:"PV of GP · 8Y @ "+dTxt}
+    ];
+    document.getElementById("kpis").innerHTML=kpis.map(function(it){
+      return '<div class="kpi"><div class="k">'+it.k+'</div><div class="v">'+it.v+'</div><div class="s">'+it.s+'</div></div>';
+    }).join("");
 
-  /* summary table */
-  var tb=document.querySelector("#sumTbl tbody");
-  var html="";
-  PORTS.forEach(function(p){
-    var chip = p.href
-      ? '<span class="go-mini">open →</span>'
-      : '<span class="go-none">summary only</span>';
-    html+='<tr'+(p.href?' class="drill" data-href="'+p.href+'" tabindex="0"':'')+'>'+
-      '<td class="name"><span class="dot" style="background:'+p.color+'"></span>'+p.name+chip+'<span class="sub">'+p.sub+'</span></td>'+
-      '<td class="name" style="font-weight:400;color:var(--muted)">'+p.modelType+'</td>'+
-      '<td>'+p.kw.toLocaleString()+'</td>'+
-      '<td>'+p.horizon+'</td>'+
-      '<td>'+money(p.annRev)+'</td>'+
-      '<td>'+money(p.revenue)+'</td>'+
-      '<td>'+money(p.gp)+'</td>'+
-      '<td>'+money(p.gpPv)+'</td>'+
-      '<td>'+(p.netPv==null?'<span style="color:var(--dim)">TBD</span>':money(p.netPv))+'</td>'+
-      '<td>'+(p.irr==null?'<span style="color:var(--dim)">TBD</span>':pct(p.irr))+'</td>'+
-      '<td>'+(p.capex==null?'<span style="color:var(--dim)">—</span>':money(p.capex))+'</td>'+
-    '</tr>';
+    /* donut capacity mix (capacity does not change with the scenario) */
+    if(!donutInit){
+      var d=document.getElementById("donut");
+      var p1=PORTS[0].kw/T.kw*100, p2=PORTS[1].kw/T.kw*100, p3=PORTS[2].kw/T.kw*100;
+      d.style.setProperty("--p1",p1.toFixed(2));
+      d.style.setProperty("--p2",p2.toFixed(2));
+      d.style.setProperty("--p3",p3.toFixed(2));
+      document.getElementById("donutTotal").textContent=T.kw.toLocaleString();
+      document.getElementById("legendKw").innerHTML=PORTS.map(function(p){
+        return '<div class="li"><i style="background:'+p.color+'"></i><span class="nm">'+p.name+'</span>'+
+          '<span class="pc">'+p.kw.toLocaleString()+' kW · '+share(p.kw,T.kw)+'</span></div>';
+      }).join("");
+      donutInit = true;
+    }
+
+    /* GP-PV bars */
+    var maxGp=Math.max.apply(null,PORTS.map(function(p){ return R[p.key].gpPv; }));
+    document.getElementById("gpbars").innerHTML=PORTS.map(function(p){
+      var v=R[p.key].gpPv;
+      var w=(v/maxGp*100).toFixed(1);
+      return '<div class="bar-row">'+
+        '<div class="bl"><b>'+p.name+'</b><span class="val">'+money(v)+' · '+share(v,T.gpPv)+'</span></div>'+
+        '<div class="track"><div class="fill" style="width:'+w+'%;background:linear-gradient(90deg,'+p.color+',rgba(70,214,230,.35))"></div></div>'+
+        '<div class="bar-sub">'+p.sub+'</div></div>';
+    }).join("");
+
+    /* summary table */
+    var tb=document.querySelector("#sumTbl tbody");
+    var html="";
+    PORTS.forEach(function(p){
+      var r=R[p.key];
+      var chip = p.href ? '<span class="go-mini">open →</span>' : '';
+      html+='<tr'+(p.href?' class="drill" data-href="'+p.href+'" tabindex="0"':'')+'>'+
+        '<td class="name"><span class="dot" style="background:'+p.color+'"></span>'+p.name+chip+'<span class="sub">'+p.sub+'</span></td>'+
+        '<td class="name" style="font-weight:400;color:var(--muted)">'+p.modelType+'</td>'+
+        '<td>'+p.kw.toLocaleString()+'</td>'+
+        '<td>'+p.horizon+'</td>'+
+        '<td>'+money(r.annRev)+'</td>'+
+        '<td>'+money(r.revenue)+'</td>'+
+        '<td>'+money(r.gp)+'</td>'+
+        '<td>'+money(r.gpPv)+'</td>'+
+        '<td>'+(r.netPv==null?'<span style="color:var(--dim)">TBD</span>':money(r.netPv))+'</td>'+
+        '<td>'+(r.irr==null?'<span style="color:var(--dim)">TBD</span>':pct(r.irr))+'</td>'+
+        '<td>'+(r.capex==null?'<span style="color:var(--dim)">—</span>':money(r.capex))+'</td>'+
+      '</tr>';
+    });
+    html+='<tr class="tot"><td class="name">XECO TOTAL</td><td>all portfolios</td><td>'+T.kw.toLocaleString()+
+      '</td><td>—</td><td>'+money(T.annRev)+'</td><td>'+money(T.revenue)+'</td><td>'+money(T.gp)+
+      '</td><td>'+money(T.gpPv)+'</td><td>'+money(T.netPv)+'</td><td>—</td><td>'+mfix(R.TKO.capex)+'</td></tr>';
+    tb.innerHTML=html;
+    tb.querySelectorAll('tr.drill').forEach(function(tr){
+      function go(){ window.location.href = tr.getAttribute('data-href'); }
+      tr.addEventListener('click', go);
+      tr.addEventListener('keydown', function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); go(); } });
+    });
+
+    /* fund return table — investor cash flow per Term Sheet */
+    var f=R.TKO.fund;
+    var fundHtml="";
+    [PORTS[1], PORTS[2]].forEach(function(p){
+      fundHtml+='<tr><td class="name"><span class="dot" style="background:'+p.color+'"></span>'+p.name+
+        '<span class="sub">'+p.sub+'</span></td>'+
+        '<td colspan="5" style="color:var(--dim)">TBD — needs capex</td>'+
+        '<td style="color:var(--dim)">TBD</td><td style="color:var(--dim)">TBD</td></tr>';
+    });
+    fundHtml+='<tr><td class="name"><span class="dot" style="background:'+PORTS[0].color+'"></span>TKO<span class="sub">31 units · 3,100 kW</span></td>'+
+      '<td>'+mfix(f.fixedTotal)+'</td>'+
+      '<td>'+mfix(f.revReturnTotal)+'</td>'+
+      '<td>'+mfix(f.gpFeeTotal)+'</td>'+
+      '<td>'+mfix(f.principal)+'</td>'+
+      '<td>'+mfix(f.inflows)+'</td>'+
+      '<td style="color:var(--up);font-weight:700">'+pct(f.irr)+'</td>'+
+      '<td style="color:var(--up);font-weight:700">'+pct(f.roi,1)+'</td></tr>';
+    document.getElementById("fundBody").innerHTML=fundHtml;
+  }
+
+  /* scenario presets */
+  var NAMES={base:"Base case", down:"Downside", up:"Upside"};
+  var presetBtns=document.querySelectorAll(".preset");
+  function setPreset(name){
+    presetBtns.forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-scn")===name); });
+  }
+  presetBtns.forEach(function(b){
+    b.addEventListener("click", function(){
+      var scn=b.getAttribute("data-scn");
+      if(scn==="reset"){ scn="base"; }
+      if(!X.scenarios[scn]) scn="base";
+      setPreset(scn);
+      document.getElementById("scnName").textContent=NAMES[scn];
+      render(scn);
+    });
   });
-  html+='<tr class="tot"><td class="name">XECO TOTAL</td><td>all portfolios</td><td>'+T.kw.toLocaleString()+
-    '</td><td>—</td><td>'+money(T.annRev)+'</td><td>'+money(T.revenue)+'</td><td>'+money(T.gp)+
-    '</td><td>'+money(T.gpPv)+'</td><td>'+money(T.netPv)+'</td><td>—</td><td>'+(28352500/1e6).toFixed(2)+'M</td></tr>';
-  tb.innerHTML=html;
-  // drill-down: click or Enter on a clickable row opens its model
-  tb.querySelectorAll('tr.drill').forEach(function(tr){
-    function go(){ window.location.href = tr.getAttribute('data-href'); }
-    tr.addEventListener('click', go);
-    tr.addEventListener('keydown', function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); go(); } });
-  });
+  document.getElementById("scnName").textContent=NAMES.base;
+  render("base");
 })();
 </script>
 </body>

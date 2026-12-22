@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portfolio A Model — SageRock Capital (Internal)</title>
+<link rel="stylesheet" href="cockpit.css">
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <img src="assets/logo.png" alt="SageRock Capital" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+    <div class="brandtxt" style="display:none"><b>SageRock Capital</b><span>Internal Model</span></div>
+    <div class="brandtxt"><b>Portfolio A · GP-PV Model</b><span>New Energy · EV Charging</span></div>
+    <div class="topnav">
+      <a href="xeco-portfolio.html">← Master Portfolio</a>
+      <a href="tko-model.html">TKO single-site</a>
+      <a class="on" href="pa-model.html">Portfolio A</a>
+      <a href="pc-model.html">Portfolio C</a>
+    </div>
+    <span class="chip-internal">Internal Use</span>
+  </div>
+
+  <div class="hero">
+    <span class="eyebrow">Scenario Cockpit · HKD</span>
+    <h1>Portfolio A <span>GP-PV Cockpit</span></h1>
+    <p>An interactive re-implementation of the Portfolio A sheet in the XECO Master Portfolio v2 workbook — Tsing Yi A+B and Tin Sum / Hung Shui Kiu. Move the operating drivers to see revenue, gross profit and GP-PV update live, reconciled to the Excel engine to the digit. Portfolio A is valued on GP-PV only: the source carries no capex, O&amp;M or rent, so IRR and Fund Return stay TBD.</p>
+    <div class="meta">
+      <span>Chargers <b>16 units · 7 classes</b></span>
+      <span>Installed <b>5,100 kW</b></span>
+      <span>Horizon <b>10 years · 2027–2036</b></span>
+      <span>Basis <b>GP-PV · multiple mode (M)</b></span>
+      <span>Data as of <b>11 Dec 2026 · Master Portfolio v2</b></span>
+    </div>
+    <div class="presets">
+      <button class="preset on" data-scn="base">Base case</button>
+      <button class="preset" data-scn="down">Downside</button>
+      <button class="preset" data-scn="up">Upside</button>
+      <button class="preset" data-scn="reset">Reset to Excel</button>
+    </div>
+  </div>
+
+  <div class="kpis primary" id="kpisPrimary"></div>
+  <div class="kpis sec" id="kpisSecondary"></div>
+
+  <div class="defnote">
+    <b>Definitions</b>
+    <span><b>Energy</b> = utilisation (h/day) × 365 × (1 − idle 2%) × Σ(units × kW × efficiency 93%).</span>
+    <span><b>Revenue</b> = energy-equivalent × price: multiple classes pay tariff × multiple (fee); flat classes pay a fixed HKD/kWh.</span>
+    <span><b>Gross profit</b> = revenue − electricity cost (energy × tariff).</span>
+    <span><b>GP-PV</b> = PV of gross profit @ discount — a gross-margin PV, <i>not</i> net of capex and <i>not</i> enterprise value. Headline uses the 8-year window (8Y @ 8%) for cross-portfolio comparability; the 10Y / 4Y / 3Y windows are shown alongside.</span>
+    <span><b>Data as of</b> 11 Dec 2026 · XECO Master Portfolio v2 (Portfolio A sheet).</span>
+  </div>
+
+  <div class="card effcard">
+    <div class="effcard-head">
+      <h2>Unit economics — mature year</h2>
+      <span class="effcard-badge">per-kW view · derived live</span>
+    </div>
+    <div class="eff-grid" id="effGrid"></div>
+    <p class="eff-note">
+      <b>Same engine, re-expressed per kW.</b>
+      Utilisation is kWh per kW per day; unit margin is gross profit per kWh; GP per kW per month is the operating yield; GP-PV per kW is the 10-year discounted gross profit each installed kW is worth. Move the fee-multiple and utilisation sliders to see how they move together.
+    </p>
+  </div>
+
+  <div class="main">
+    <div class="card">
+      <h2>Drivers</h2>
+      <div id="controls"></div>
+    </div>
+    <div class="charts">
+      <div class="card">
+        <div class="chartbox">
+          <div class="ttl"><b>Revenue vs gross profit</b><small>HKD / year</small></div>
+          <div id="rgChart"></div>
+          <div class="legend">
+            <span><i style="background:var(--blue)"></i>Total revenue</span>
+            <span><i style="background:var(--cyan)"></i>Gross profit (rev − power)</span>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="chartbox">
+          <div class="ttl"><b>Gross profit vs GP-PV contribution</b><small>HKD / year · line = discounted</small></div>
+          <div id="gpChart"></div>
+          <div class="legend">
+            <span><i style="background:var(--blue)"></i>Gross profit (nominal)</span>
+            <span><i style="background:var(--up)"></i>GP-PV contribution (discounted)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <div class="effcard-head">
+      <h2>Charger mix — class-level build</h2>
+      <span class="effcard-badge" style="background:rgba(70,214,230,.14);color:var(--cyan)">live · updates with drivers</span>
+    </div>
+    <div class="tbl-wrap">
+      <table id="classTbl">
+        <thead><tr>
+          <th>Class</th><th>Units</th><th>Installed kW</th><th>kW eff (93%)</th><th>Mode</th><th>Price</th><th>Revenue · Y10 (M)</th><th>Share</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="sens-note"><b>Mode M — multiple</b>: revenue = energy × tariff × multiple, GP = energy × tariff × (multiple − 1). The fee-multiple slider scales every M class proportionally; the 960 kW class keeps its 2.00× base premium (2.00 ÷ 1.92). Revenue is the mature year (2036) in HKD millions and recalculates with the drivers.</p>
+  </div>
+
+  <div class="card sens">
+    <h2>Sensitivity — GP-PV (8Y) impact</h2>
+    <div class="tornado" id="tornado"></div>
+    <div class="sens-note">Each bar re-runs the full model with one driver moved to a low / high value, holding all others at the current settings. Wider bar = stronger influence on GP-PV (8Y @ discount). The white line marks the current base GP-PV.</div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <div class="effcard-head">
+      <h2>10-Year Model Detail</h2>
+      <span class="effcard-badge" style="background:rgba(70,214,230,.14);color:var(--cyan)">live · updates with drivers</span>
+    </div>
+    <div class="tbl-wrap">
+      <table id="modelTbl">
+        <thead><tr>
+          <th>Year</th><th>Util h/day</th><th>Tariff HKD/kWh</th><th>Energy (MWh)</th><th>Revenue</th><th>Electricity cost</th><th>Gross profit</th><th>GP-PV contribution</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="sens-note">HKD, in millions. Every row recalculates when you move a driver. All portfolios are aligned to a common 2027 start: utilisation ramps 6 → 7 → 7.5 → 8 h/day. The discount-rate slider changes GP-PV (above) but intentionally not the nominal revenue / gross profit columns.</p>
+  </div>
+
+  <footer>
+    <div class="foot-logo"><img src="assets/logo.png" alt="SageRock Capital" onerror="this.style.display='none'"><b>SageRock Capital — internal decision-support tool</b></div>
+    <b>Data as of 11 Dec 2026 (XECO Master Portfolio v2 · Portfolio A sheet). Engine parity:</b> at default inputs this cockpit reproduces the Portfolio A sheet of the v2 workbook exactly — Total revenue HKD 354,171,084, Gross profit HKD 171,142,496, GP-PV (8Y @ 8%) HKD 92,874,590, GP-PV (10Y @ 8%) HKD 111,677,603, GP-PV (4Y @ 8%) HKD 48,920,873, GP-PV (3Y @ 8%) HKD 36,856,046. Basis: 2027 start · 10 years · 8% discount · 365 days · 93% efficiency · 2% idle · tariff +2%/yr. Model logic: kW_eff = units × kW × 93%; energy = utilisation (h/day) × 365 × (1 − idle) × ΣkW_eff; revenue = utilisation × 365 × (1 − idle) × (tariff × Σ kW_eff × multiple + Σ kW_eff × flat); electricity cost = energy × tariff; GP = revenue − electricity. Tariff = base 1.30 HKD/kWh × (1 + 2%)^n. The source workbook carries no capex / O&amp;M / rent for Portfolio A, so Net profit / IRR / Fund Return are TBD. The Excel remains the source of truth; this view is a navigation and scenario layer. Not investment advice.
+  </footer>
+
+</div>
+<script src="engine.js"></script>
+<script>window.XECO_PAGE="A";</script>
+<script src="port-model.js"></script>
+</body>
+</html>
